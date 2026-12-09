@@ -1,5 +1,5 @@
 /* 仓颉 service worker — 同源 network-first，Google Fonts cache-first */
-const C = "cangjie-v3";
+const C = "cangjie-v4";
 const CORE = ["./", "./index.html", "./manifest.webmanifest",
               "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const FONTS = ["fonts.googleapis.com", "fonts.gstatic.com"];

@@ -1184,36 +1184,21 @@ function gravity(){
 }
 
 /* ---------- 升行 ---------- */
-/* 哪一列顶到头，就结束 —— 不等整屏填满。
-   这条规则一眼就看得懂，但它曾经不公平：以前整排一起顶，玩家消哪列哪列矮，
-   没人管的那列一路长到头，出现过 [4,1,7,5,6,4,8] 这种盘面 —— 屏幕才半满
-   就判输。现在成因修掉了：新的一行只喂给【最矮的那几列】，高的那几列不再
-   被动长高，于是「某列冒顶」只会发生在你自己一直不管它的时候。
-   再加上第八行的黄线和第九行的红线，冒顶前有两步的预警。 */
+/* 整盘所有列同步往上推一行，底部补满一整行新偏旁；任意一列顶到顶行后再升即结束。 */
 function colH(x){ let h = 0; for(let y = 0; y < H; y++) if(at(x,y)) h++; return h; }
 
 function riseRow(){
   /* 已经有列站到顶行了，这一顶就出界 —— 收 */
   for(let x = 0; x < W; x++) if(colH(x) >= H) return gameOver("冲出字盘了");
 
-  /* 只喂最矮的 FEED 列。整排一起喂会让高低差只增不减，
-     喂矮的则是个负反馈：你不管的那列迟早变成最矮之一，自己被喂回来，
-     而顶到头完全是自己不管它的结果，不是运气。 */
-  const FEED = 5;
-  const order = [];
-  for(let x = 0; x < W; x++) order.push(x);
-  order.sort((a,b)=> colH(a) - colH(b) || (Math.random() < .5 ? -1 : 1));
-  const feed = order.slice(0, FEED).filter(x => colH(x) < H);
-  if(!feed.length) return gameOver("冲出字盘了");
-
-  feed.forEach(x=>{
+  for(let x = 0; x < W; x++){
     const h = colH(x);
     for(let y = h; y > 0; y--) put(x, y, at(x, y-1));
     put(x, 0, null);
     const t = mkTile(pickFree(x, 0), "part");
     t.e.classList.add("rise");
     put(x, 0, t);
-  });
+  }
   layout(false);
   clearHint(); checkGoal(); warn();
 }
