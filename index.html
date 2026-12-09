@@ -30,6 +30,8 @@
   --tray:#e9e4da; --tray-cell:rgba(255,255,255,.42);
   --tile:#ffffff; --tile-top:#ffffff; --tile-bot:#f6f3ec;
   --tile-lip:#d8d1c4; --tile-sh:rgba(28,24,18,.09);
+  /* 组词模式·成字金玉砖 */
+  --ch-top:#fff8e6; --ch-bot:#f5e4bc; --ch-lip:#cfb06a; --ch-bd:#cfa042;
   --shadow:0 8px 28px rgba(25,23,20,.06), 0 1px 3px rgba(25,23,20,.05);
 }
 @media (prefers-color-scheme:dark){
@@ -43,6 +45,7 @@
     --tray:#15181d; --tray-cell:rgba(255,255,255,.035);
     --tile:#252a33; --tile-top:#2b313b; --tile-bot:#21252d;
     --tile-lip:#0b0d10; --tile-sh:rgba(0,0,0,.42);
+    --ch-top:#3c321f; --ch-bot:#2b2315; --ch-lip:#140f08; --ch-bd:#d4a346;
     --shadow:0 12px 32px rgba(0,0,0,.42), 0 1px 3px rgba(0,0,0,.35);
   }
 }
@@ -56,6 +59,7 @@
   --tray:#15181d; --tray-cell:rgba(255,255,255,.035);
   --tile:#252a33; --tile-top:#2b313b; --tile-bot:#21252d;
   --tile-lip:#0b0d10; --tile-sh:rgba(0,0,0,.42);
+  --ch-top:#3c321f; --ch-bot:#2b2315; --ch-lip:#140f08; --ch-bd:#d4a346;
   --shadow:0 12px 32px rgba(0,0,0,.42), 0 1px 3px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -116,6 +120,7 @@ h1{font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;font-size:20px;
 #strip>b{flex:none;width:22px;text-align:center;font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;
          font-size:16px;color:var(--ink);animation:sin .3s cubic-bezier(.2,.9,.3,1.1)}
 #strip>b.r{color:var(--red)}
+#strip>b.w{width:auto;padding:1px 6px;border-radius:6px;background:var(--red-soft);color:var(--red);font-size:12.5px;letter-spacing:.04em}
 #strip>em{flex:none;width:18px;height:18px;border:1.5px dashed var(--rule2);border-radius:5px;margin-left:2px}
 @keyframes sin{from{opacity:0;transform:scale(1.6)}}
 
@@ -157,6 +162,27 @@ h1{font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;font-size:20px;
 .el-金{--el:var(--j)} .el-土{--el:var(--t)} .el-无{--el:var(--n)}
 .el-无 > i::after{opacity:.14}
 
+/* 组词模式：已成字砖（温润金玉瓷块 + 右上朱砂印点） */
+.tl.ch > i{
+  background:linear-gradient(180deg, var(--ch-top) 0%, var(--ch-bot) 100%);
+  border:1.5px solid var(--ch-bd);
+  box-shadow:0 3px 0 var(--ch-lip), 0 6px 14px rgba(181,129,38,.18), inset 0 1px 0 rgba(255,255,255,.65);
+  color:var(--ink);
+  font-size:calc(var(--ts) * .56);
+}
+.tl.ch > i::before{
+  content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;
+  background:var(--red);box-shadow:0 0 0 1.5px var(--ch-top);
+}
+.tl.ch > i::after{background:var(--gold);opacity:.65;width:14px}
+.tl.ch.ally > i{
+  border-color:var(--ok);
+  box-shadow:0 3px 0 var(--ch-lip), 0 0 0 2.5px var(--ok), 0 6px 16px rgba(46,125,91,.24);
+  transform:translateY(-1px) scale(1.03);
+}
+.tl.ch.forge > i{animation:forgep .36s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes forgep{0%{transform:scale(.62)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
+
 .tl.sel{z-index:3}
 .tl.sel > i{
   border-color:var(--red);
@@ -188,6 +214,11 @@ h1{font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;font-size:20px;
     border:1.5px solid var(--rule2);
     box-shadow:0 14px 36px rgba(0,0,0,.22);text-align:center;color:var(--ink);
     animation:pr .88s cubic-bezier(.22,1,.36,1) forwards;transform-origin:50% 50%}
+.pr.wd{width:128px;border-color:var(--gold)}
+.pr.wd b{font-size:36px;letter-spacing:.06em}
+.pr.soft{width:88px;padding:8px 0 7px;animation-duration:.66s}
+.pr.soft b{font-size:36px}
+.pr.soft i{background:var(--gold);box-shadow:0 3px 8px rgba(181,129,38,.35)}
 .pr b{display:block;font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;
       font-size:52px;line-height:1}
 .pr s{display:block;text-decoration:none;font-size:11px;color:var(--ink2);margin-top:5px;letter-spacing:.05em}
@@ -244,8 +275,24 @@ button:disabled{opacity:.38;cursor:default}
            padding:6px 14px;font-size:12px;color:var(--ink2);box-shadow:var(--shadow)}
 .rule-pill b{color:var(--ink);font-family:"Noto Serif SC",serif;font-size:14px}
 .rule-pill em{font-style:normal;color:var(--red);font-weight:700}
-.stat-row{display:flex;justify-content:center;gap:14px;font-size:12px;color:var(--ink2)}
+.stat-row{display:flex;justify-content:center;align-items:center;gap:12px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
 .stat-row b{color:var(--ink);font-weight:700}
+.mode-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;width:100%;
+          background:var(--bg2);border:1px solid var(--rule);border-radius:13px}
+.mode-seg button{border:none;background:transparent;box-shadow:none;padding:8px 10px;border-radius:9px;
+                 font-size:12.5px;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:5px}
+.mode-seg button:hover{background:color-mix(in srgb,var(--surface) 45%,transparent)}
+.mode-seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.mode-seg .tag{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--red);color:#fff}
+.ctabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg2);border:1px solid var(--rule);border-radius:12px}
+.ctabs button{border:none;background:transparent;box-shadow:none;padding:7px 8px;border-radius:8px;font-size:12.5px;color:var(--ink2)}
+.ctabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.wcells{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.wcx{background:var(--surface2);border:1px solid var(--rule);border-radius:10px;padding:7px 5px;text-align:center}
+.wcx b{display:block;font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;font-size:17px;color:var(--ink);letter-spacing:.06em}
+.wcx span{display:block;font-size:9.5px;color:var(--ink3);margin-top:2px}
+.wcx.no{opacity:.45}
+.wcx.no b{color:var(--ink3)}
 #veil p{margin:0;font-size:13px;line-height:1.7;color:var(--ink2)}
 #veil p b{color:var(--ink)}
 
@@ -293,8 +340,8 @@ button:disabled{opacity:.38;cursor:default}
 
   <div id="bars">
     <div class="lab">
-      <span>本局 <b id="mn">0</b> 字<span id="combo"></span></span>
-      <span><b id="scoren">0</b> 分 · 字卷 <b id="cn">0</b></span>
+      <span><span id="mlab">本局</span> <b id="mn">0</b> <span id="munit">字</span><span id="combo"></span></span>
+      <span><b id="scoren">0</b> 分 · <span id="clab">字卷</span> <b id="cn">0</b></span>
     </div>
     <div class="bar" id="riseb"><i style="width:0%"></i></div>
     <div class="meta-row">
@@ -338,6 +385,9 @@ button:disabled{opacity:.38;cursor:default}
 const COMP_S="丨1无 丁2无 乂2无 九2无 二2无 亠2无 人2无 亻2无 儿2无 八2无 冖2无 冫2水 几2行 刀2锐 刂2锐 力2锐 勹2无 匕2锐 匚2土 十2无 卜2无 卩2无 厂2土 厶2无 又2无 讠2言 阝2土 上3无 义3无 乞3无 也3无 亍3无 亡3无 勺3无 及3无 口3言 囗3土 土3土 士3无 夕3无 大3无 女3无 子3无 宀3土 寸3无 尸3无 山3土 工3无 己3无 巳3无 干3无 广3土 弋3无 弓3金 彡3无 彳3行 忄3心 扌3锐 才3无 氵3水 犭3木 纟3无 艹3木 辶3行 门3土 饣3无 马3木 不4无 专4无 中4无 云4无 井4无 亢4无 今4无 介4无 仑4无 仓4无 以4无 元4无 公4无 分4无 勿4无 化4无 午4无 反4无 壬4无 夫4无 夭4无 少4无 巴4无 开4无 心4心 戈4锐 户4土 手4锐 支4锐 攵4锐 文4无 斗4锐 斤4锐 方4无 日4火 月4水 木4木 欠4言 止4行 殳4无 比4无 毛4无 气4无 火4火 灬4火 父4无 牙4无 牛4行 犬4行 王4金 礻4无 见4视 贝4金 车4行 长4无 韦4无 风4无 且5无 丙5无 东5木 主5无 乍5无 付5无 令5无 兄5无 冬5水 加5无 包5无 占5火 去5无 古5言 句5言 另5无 只5无 召5言 可5言 台5无 圣5无 失5无 奴5无 宁5无 它5无 对5无 尔5无 尼5无 斥5无 旦5火 本5木 正5无 玉5金 生5木 田5土 由5土 申5无 疋5行 疒5心 白5视 皮5无 目5视 矢5金 石5土 示5无 禾5木 穴5无 立5行 罒5无 衤5无 钅5金 龙5木 乔6木 争6无 交6无 亥6无 充6无 全6无 军6无 则6金 匡6无 各6言 合6言 吉6言 同6无 名6言 向6无 吕6无 回6无 因6无 圭6土 多6无 如6无 安6无 寺6无 尧6土 成6无 执6无 旨6火 早6无 旬6无 此6无 竹6木 米6木 约6无 羊6木 羽6行 而6无 耳6视 聿6无 至6无 舌6言 艮6心 虫6木 页6无 两7无 位7无 你7无 佥7金 免7无 兑7金 却7无 呆7无 呈7无 告7无 折7无 攸7无 旱7无 更7无 束7木 每7水 甫7土 甬7水 肖7无 良7木 言7言 豆7无 豕7无 走7行 足7行 辛7无 酉7水 里7土 间7无 其8无 到8无 卖8无 取8无 周8无 咅8土 垂8土 妾8无 委8无 官8无 斩8无 昆8无 昌8火 昔8火 朋8无 析8无 林8木 果8木 欣8无 炎8火 直8视 罗8无 罙8无 者8土 苗8木 采8木 隹8木 雨8水 青8木 非8行 亭9无 俞9无 咠9言 娄9无 客9无 屋9土 差9无 故9无 斿9无 昭9无 是9无 昷9无 曷9火 某9木 查9木 洛9无 畐9无 皆9无 皇9无 相9木 秋9无 胃9无 荅9木 音9言 首9视 兼10无 哥10无 害10无 家10无 莫10木 难10无 崔11无 曼11无 竟11火 曾12土 童12土 雷13无 翟14无";
 const CHAR_S="的白勺1 是日正1 这辶文1 他亻也1 们亻门1 你亻尔1 到至刂1 说讠兑1 和禾口1 地土也1 去土厶1 主亠土1 时日寸1 国囗玉1 好女子1 可丁口1 看手目1 还辶不1 都者阝1 起走己1 没氵殳1 多夕夕1 把扌巴1 过辶寸1 动云力1 对又寸1 作亻乍1 家宀豕1 样木羊1 想相心1 她女也1 什亻十1 进辶井1 现王见1 点占灬1 从人人1 些此二1 很彳艮1 种禾中1 只口八1 它宀匕1 回囗口1 行彳亍1 给纟合1 经纟圣1 问门口1 全人王1 部咅阝1 定宀疋1 机木几1 所户斤1 知矢口1 等竹寺1 社礻土1 物牛勿1 战占戈1 分八刀1 但亻旦1 话讠舌1 道辶首1 如女口1 呢口尼1 理王里1 打扌丁1 外夕卜1 眼目艮1 做亻故1 化亻匕1 四囗儿1 最日取1 意音心1 法氵去1 志士心1 间门日1 吧口巴1 罢罒去1 边辶力1 级纟及1 放方攵1 别另刂1 听口斤1 路足各1 因囗大1 明日月1 代亻弋1 加力口1 政正攵1 军冖车1 住亻主1 员口贝1 活氵舌1 体亻本1 情忄青1 吃口乞1 果日木1 题是页1 利禾刂1 您你心1 提扌是1 被衤皮1 跟足艮1 领令页1 完宀元1 队阝人1 论讠仑1 许讠午1 科禾斗1 吗口马1 结纟吉1 导巳寸1 笑竹夭1 造辶告1 性忄生1 界田介1 思田心1 接扌妾1 公八厶1 妈女马1 指扌旨1 量旦里1 位亻立1 认讠人1 研石开1 相木目1 任亻壬1 便亻更1 孩子亥1 根木艮1 区匚乂1 运辶云1 办力八1 治氵台1 件亻牛1 究穴九1 通辶甬1 拿合手1 此止匕1 花艹化1 站立占1 特牛寺1 设讠殳1 改己攵1 数娄攵1 连辶车1 信亻言1 谁讠隹1 该讠亥1 计讠十1 找扌戈1 远辶元1 观又见1 早日十1 呀口牙1 形开彡1 热执灬1 期其月1 够句多1 跑足包1 管竹官1 料米斗1 让讠上1 讲讠井1 组纟且1 统纟充1 河氵可1 火八人1 脸月佥1 取耳又1 海氵每1 识讠只1 准冫隹1 基其土1 团囗才1 照昭灬1 记讠己1 怕忄白1 轻车圣1 空穴工1 往彳主1 树木对1 保亻呆1 神礻申1 细纟田1 红纟工1 程禾呈1 近辶斤1 油氵由1 清氵青1 历厂力1 错钅昔1 村木寸1 较车交1 响口向1 难又隹1 验马佥1 张弓长1 屋尸至1 深氵罙1 名夕口1 转车专1 规夫见1 集隹木1 需雨而1 胜月生1 病疒丙1 铁钅失1 须彡页1 晚日免1 况冫兄1 技扌支1 消氵肖1 房户方1 睛目青1 际阝示1 传亻专1 批扌比1 谈讠炎1 何亻可1 忙忄亡1 字宀子1 汽氵气1 睡目垂1 委禾女1 速辶束1 精米青1 抗扌亢1 拉扌立1 围囗韦1 刻亥刂1 苦艹古1 支十又1 音立日1 脚月却1 句勹口1 坏土不1 草艹早1 始女台1 破石皮1 增土曾1 持扌寺1 似亻以1 安宀女1 穿穴牙1 城土成1 请讠青1 阵阝车1 伟亻韦1 议讠义1 客宀各1 式弋工1 星日生1 积禾只1 达辶大1 饭饣反1 约纟勺1 诉讠斥1 桥木乔1 爸父巴1 虽口虫1 则贝刂1 忽勿心1 节艹卩1 推扌隹1 台厶口1 倒亻到1 靠告非1 岁山夕1 证讠正1 落艹洛1 材木才1 朋月月1 阳阝日1 停亻亭1 引弓丨1 温氵昷1 哥可可1 层尸云1 权木又1 灯火丁1 突穴犬1 查木旦1 护扌户1 纪纟己1 修亻攸1 助且力1 渐氵斩1 冷冫令1 念今心1 注氵主1 略田各1 顶丁页1 古十口1 律彳聿1 按扌安1 划戈刂1 创仓刂1 室宀至1 姑女古1 唱口昌1 读讠卖1 简竹间1 价亻介1 板木反1 县且厶1 校木交1 沙氵少1 维纟隹1 慢忄曼1 故古攵1 钟钅中1 怪忄圣1 药艹约1 初衤刀1 仅亻又1 排扌非1 伙亻火1 封圭寸1 烧火尧1 夫二人1 呵口可1 调讠周1 困囗木1 终纟冬1 床广木1 防阝方1 双又又1 祖礻且1 挥扌军1 游氵斿1 娘女良1 痛疒甬1 菜艹采1 烟火因1 歌哥欠1 标木示1 待彳寺1 林木木1 值亻直1 食人良1 课讠果1 喝口曷1 检木佥1 庄广土1 握扌屋1 暗日音1 货化贝1 元二儿1 含今口1 针钅十1 短矢豆1 富宀畐1 忘亡心1 笔竹毛1 伸亻申1 抬扌台1 叶口十1 店广占1 江氵工1 模木莫1 担扌旦1 洋氵羊1 抱扌包1 格木各1 镜钅竟1 效交攵1 境土竟1 肯止月1 唯口隹1 讨讠寸1 仿亻方1 挂扌圭1 独犭虫1 矿石广1 摸扌莫1 浪氵良1 炼火东1 欢又欠1 闪门人1 煤火某1 男田力1 枝木支1 练纟东1 企人止1 抽扌由1 银钅艮1 差羊工1 限阝艮1 脱月兑1 吹口欠1 季禾子1 姐女且1 项工页1 召刀口1 泪氵目1 堆土隹1 姓女生1 输车俞1 哈口合1 汉氵又1 测氵则1 哩口里1 险阝佥1 轮车仑1 拍扌白1 玩王元1 移禾多1 耐而寸1 倍亻咅1 守宀寸1 败贝攵1 哲口折1 狗犭句1 胡古月1 零雨令1 艰又艮1 肩户月1 云二厶1 颗果页1 戏又戈1 借亻昔1 昨日乍1 偷亻俞1 招扌召1 混氵昆1 休亻木1 折扌斤1 俩亻两1 征彳正1 松木公1 炮火包1 粗米且1 楼木娄1 纺纟方1 辆车两1 炉火户1 克古儿1 秋禾火1 括扌舌1 肚月土1 谓讠胃1 棵木果1 阿阝可1 涌氵甬1 怒奴心1 置罒直1 财贝才1 咬口交1 肥月巴1 香禾日1 徒彳走1 扩扌广1 阻阝且1 绍纟召1 叹口又1 诗讠寺1 净冫争1 毕比十2 附阝付2 阴阝月2 份亻分2 培土咅2 补衤卜2 析木斤2 愈俞心2 袖衤由2 伯亻白2 呆口木2 闻门耳2 箱竹相2 冻冫东2 仔亻子2 恨忄艮2 疯疒风2 宙宀由2 铜钅同2 彩采彡2 割害刂2 订讠丁2 侧亻则2 软车欠2 恰忄合2 狠犭艮2 惟忄隹2 劝又力2 仪亻义2 睁目争2 稍禾肖2 揭扌曷2 匪匚非2 稼禾家2 胞月包2 驼马它2 骆马各2 惜忄昔2 波氵皮2 私禾厶2 炸火乍2 铺钅甫2 淡氵炎2 怜忄令2 灾宀火2 额客页2 胆月旦2 亩亠田2 刮舌刂2 秒禾少2 捕扌甫2 坡土皮2 允厶儿2 狂犭王2 浑氵军2 谋讠某2 漠氵莫2 兄口儿2 撞扌童2 详讠羊2 焊火旱2 销钅肖2 雷雨田2 库广车2 祝礻兄2 辛立十2 埋土里2 坑土亢2 闲门木2 披扌皮2 胃田月2 狼犭良2 辈非车2 肤月夫2 炕火亢2 洁氵吉2 皇白王2 森木林2 搭扌荅2 饱饣包2 翅支羽2 吵口少2 铃钅令2 符竹付2 牧牛攵2 歇曷欠2 付亻寸2 晓日尧2 猪犭者2 杆木干2 妙女少2 砍石欠2 售隹口2 疲疒皮2 堵土者2 斯其斤2 坦土旦2 泡氵包2 签竹佥2 哇口圭2 绕纟尧2 扯扌止2 棍木昆2 愉忄俞2 宫宀吕2 奴女又2 访讠方2 汇氵匚2 吐口土2 池氵也2 昆日比2 轨车九2 猎犭昔2 咐口付2 摊扌难2 桶木甬2 钓钅勺2 苗艹田2 岩山石2 岭山令2 译讠圣2 匠匚斤2 抄扌少2 陪阝咅2 核木亥2 柱木主2 蛇虫它2 估亻古2 扶扌夫2 锐钅兑2 掀扌欣2 盯目丁2 胳月各2 恳艮心2 眯目米2 欣斤欠2 舍人舌2 扣扌口2 滩氵难2 猫犭苗2 棚木朋2 霜雨相2 拢扌龙2 蝗虫皇2 码石马2 启户口2 敏每攵2 拾扌合2 厅厂丁2 驾加马2 欺其欠2 旱日干2 钉钅丁2 宜宀且2 摧扌崔2 浇氵尧2 蛙虫圭2 描扌苗2 肝月干2 瞎目害2 顽元页2 驴马户2 庙广由2 童立里2 闯门马2 倡亻昌2 膜月莫2 嫁女家2 梅木每2 烛火虫2 伐亻戈2 煮者灬2 租禾且2 诚讠成2 哨口肖2 炎火火2 宗宀示2 塔土荅2 返辶反2 吩口分2 妄亡女2 渴氵曷2 晌日向2 汗氵干2 纹纟文2 窄穴乍2 脂月旨2 闷门心2 咳口亥2 扛扌工2 筒竹同2 矮矢委2 娃女圭2 痕疒艮2 饮饣欠2 肌月几2 挣扌争2 铝钅吕2 拴扌全2 辑车咠2 催亻崔2 盲亡目2 拧扌宁2 呈口王2 淋氵林2 娶女取2 蚂虫马2 轴车由2 笼竹龙2 悔忄每2 胎月台2 酷酉告2 肢月支2 沾氵占2 垃土立2 症疒正2 胶月交2 勉免力2 晰日析2 灿火山2 揪扌秋2 李木子2 耻耳止2 邻令阝2 驰马也2 扮扌分2 袍衤包2 芒艹亡2 笨竹本2 寞宀莫2 枯木古2 瞅目秋2 宵宀肖2 驻马主2 砂石少2 渣氵查2 邮由阝2 侮亻每2 胧月龙2 辅车甫2 颂公页2 梢木肖2 扒扌八2 贪今贝2 浊氵虫2 翘尧羽2 蚊虫文2 哆口多2 柄木丙2 圣又土2 氛气分2 垄龙土2 络纟各2 署罒者2 旺日王2 竭立曷2 讼讠公2 脯月甫2 泊氵白2 郊交阝2 谦讠兼2 煌火皇2 劣少力2 枉木王2 捡扌佥2 咙口龙2 辣辛束2 弥弓尔2 雇户隹2 誓折言2 旬勹日2 灶火土2 萝艹罗2 钞钅少2 址土止2 吟口今2 坝土贝2 拐扌另2 惭忄斩2 墓莫土2 税禾兑2 悦忄兑2 歉兼欠2 阅门兑2 炒火少2 妨女方2 佳亻圭2 棋木其2 框木匡2 祥礻羊2 侍亻寺2 奸女干2 汪氵王2 茸艹耳2 狡犭交2 柏木白2 庞广龙2 晕日军2 讥讠几2 捎扌肖2 仙亻山2 沃氵夭2 菩艹咅2 怯忄去2 狸犭里2 捍扌旱2 凤几又2 杜木土2 硝石肖2 痒疒羊2 绅纟申2 稚禾隹2 枚木攵2 锤钅垂2 伶亻令2 雹雨包2 锹钅秋2 硅石圭2 贩贝反2 芯艹心2 旷日广2 咕口古2 诵讠甬2 泣氵立2 讽讠风2 哺口甫2 茧艹虫2 宁宀丁2 吉土口2 宰宀辛2 锌钅辛2 秃禾几2 瞄目苗2 钥钅月2 呻口申2 拄扌主2 佃亻田2 峭山肖2 炊火欠2 蛤虫合2 揩扌皆2 蟆虫莫2 秆禾干2 坊土方2 浩氵告2 抡扌仑2 皆比白2 钦钅欠2 肪月方2 坎土欠2 玲王令2 垦艮土2 吭口亢2 茄艹加2 籽米子2 饺饣交2 蛀虫主2 汁氵十2 啡口非2 咖口加2 翔羊羽2 俭亻佥2 罗罒夕2 昌日日2 辖车害2 宋宀木2 洛氵各2 寺土寸2 伦亻仑2 阁门各2 媒女某2 仁亻二2 湘氵相2 桂木圭2 邓又阝2 旨匕日2 穴宀八2 杭木亢2 浙氵折2 菲艹非2 芳艹方2 淮氵隹2 妖女夭2 汝氵女2 斩车斤2 拓扌石2 吕口口2 玛王马2 葛艹曷2 浦氵甫2 昭日召2 铭钅名2 沪氵户2 桐木同2 宠宀龙2 虹虫工2 卦圭卜2 喻口俞2 焚林火2 募莫力3 仑人匕3 锥钅隹3 怡忄台3 庐广户3 琳王林3 诈讠乍3 杏木口3 沦氵仑3 暮莫日3 崔山隹3 渝氵俞3 囚囗人3 沐氵木3 恕如心3 闽门虫3 弘弓厶3 挠扌尧3 妓女支3 栋木东3 耿耳火3 庇广比3 玫王攵3 洼氵圭3 苔艹台3 亢亠几3 诲讠每3 肘月寸3 晦日每3 蕾艹雷3 逞辶呈3 苟艹句3 俏亻肖3 芥艹介3 楷木皆3 杠木工3 妒女户3 沁氵心3 芭艹巴3 琅王良3 洽氵合3 叨口刀3 聋龙耳3 酌酉勺3 吱口支3 霄雨肖3 擂扌雷3 苛艹可3 榆木俞3 萎艹委3 赂贝各3 肋月力3 恃忄寺3 筝竹争3 弛弓也3 羚羊令3 沮氵且3 侥亻尧3 栓木全3 砚石见3 贻贝台3 捅扌甬3 烙火各3 圃囗甫3 蝎虫曷3 咪口米3 叽口几3 拎扌令3 锚钅苗3 婪林女3 苞艹包3 柠木宁3 喳口查3 肮月亢3 芹艹斤3 娄米女3 聆耳令3 闰门王3 诽讠非3 坷土可3 泞氵宁3 啾口秋3 咆口包3 咀口且3 铀钅由3 钴钅古3 咛口宁3 珑王龙3 蛆虫且3 诏讠召3 喀口客3 陀阝它3 霖雨林3 瑜王俞3 柯木可3 珞王各3 谕讠俞3 圭土土3 钊钅刂3 炳火丙3 胺月安3 芷艹止3 狄犭火3 妾立女3 厄厂匚3 翊立羽3 伽亻加3 拈扌占3 梓木辛3 饷饣向3 咯口各3 珂王可3 娌女里3 蓦艹莫3 渭氵胃3 毗田比3 倭亻委3 孜子攵3 陇阝龙3 蛟虫交3 铬钅各3 潼氵童3 驸马付3 匡匚王3 琪王其3 炽火只3 恪忄各3 谟讠莫3 镂钅娄3 妊女壬3 淇氵其3 槎木差3 谒讠曷3 珈王加3 锏钅间3 沂氵斤3 喵口苗3 诘讠吉3 苓艹令3 蛔虫回3 钡钅贝3 汕氵山3 楂木查3 宕宀石3 驭马又3 昕日斤3 嗟口差3 嗒口荅3 娆女尧3 昙日云3 忖忄寸3 娼女昌3 硼石朋3 沱氵它3 讪讠山3 锂钅里3 洄氵回3 佯亻羊3 恻忄则3 椤木罗3 谙讠音3 荃艹全3 钯钅巴3 荀艹旬3 钼钅目3 擢扌翟3 诠讠全3 蛹虫甬3 铂钅白3 诃讠可3 汐氵夕3 栩木羽3 狙犭且3 苻艹付3 蜥虫析3 佼亻交3 焙火咅3 翟羽隹3 诅讠且3 妗女今3 俚亻里3 枸木句3 茗艹名3 茹艹如3 涪氵咅3 铵钅安3 莆艹甫3 莅艹位3 柚木由3 铡钅则3 睢目隹3 疽疒且3 颉吉页3 翎令羽3 洱氵耳3 铰钅交3 湟氵皇3 曜日翟3 阂门亥3 腧月俞3 玑王几3 坂土反3 璀王崔3 钤钅今3 忻忄斤3 町田丁3 诂讠古3 炷火主3 锟钅昆3 呤口令3 枇木比3 淅氵析3 锨钅欣3 莓艹每3 硌石各3 苋艹见3 忤忄午3 稞禾果3 哐口匡3 砝石去3 钽钅旦3 珐王去3 碣石曷3 郴林阝3 呋口夫3 砒石比3 钍钅土3 楸木秋3 镭钅雷3 桡木尧3 啉口林3 碴石查3 扪扌门3 莘艹辛3 茏艹龙3 妯女由3 畦田圭3 诒讠台3 蛉虫令3 濯氵翟3 蚰虫由3 阆门良3 莒艹吕3 呶口奴3 喟口胃3 眬目龙3 芡艹欠3 蛄虫古3 蝼虫娄3 钿钅田3 湫氵秋3 轲车可3 芩艹今3 泠氵令3 柘木石3 苜艹目3 楫木咠3 拊扌付3 茴艹回3 烊火羊3 馗首九3 铙钅尧3 砣石它3 辊车昆3 翕合羽3 喑口音3 锞钅果3 洵氵旬3 蚬虫见3 揄扌俞3 蚍虫比3 苴艹且3 蛘虫羊3 疝疒山3 汨氵日3 眙目台3 怛忄旦3 杩木马3 屾山山3 钪钅亢3 芏艹土3 酲酉呈3 忉忄刀3 涖氵位3";
 const PY_S="主zhǔ 亢kàng 什shén 仁rén 仅jǐn 从cóng 仔zǐ 他tā 付fù 仙xiān 代dài 仪yí 们men 件jiàn 份fèn 仿fǎng 伐fá 伙huǒ 伟wěi 传chuán 伦lún 伯bó 估gū 伶líng 伽jiā 佃diàn 但dàn 位wèi 住zhù 体tǐ 何hé 佯yáng 佳jiā 佼jiǎo 侍shì 侧cè 侮wǔ 俏qiào 俚lǐ 俩liǎ 俭jiǎn 倍bèi 借jiè 倡chàng 倭wō 值zhí 偷tōu 催cuī 允yǔn 元yuán 兄xiōng 克kè 全quán 公gōng 分fēn 划huà 则zé 利lì 别bié 刮guā 到dào 刻kè 割gē 办bàn 加jiā 动dòng 化huà 匠jiàng 匡kuāng 匪fěi 厄è 厅tīng 历lì 去qù 古gǔ 句jù 叨dāo 只zhǐ 召zhào 可kě 台tái 叶yè 叹tàn 叽jī 吉jí 名míng 吐tǔ 吕lǚ 吗ma 吟yín 吧ba 吩fēn 含hán 听tīng 吭kēng 吱zhī 吵chǎo 吹chuī 呀ya 呆dāi 呈chéng 呋fū 员yuán 呤lìng 呵hē 呶náo 咀jǔ 咆páo 和hé 咐fù 咕gū 咖kā 咙lóng 咛níng 咪mī 咬yǎo 咯gē 咳hāi 哆duō 哇wa 哈hā 哐kuāng 哥gē 哨shào 哩lī 哲zhé 哺bǔ 唯wéi 唱chàng 啉lín 啡fēi 啾jiū 喀kā 喑yīn 喝hē 喟kuì 喳zhā 喵miāo 喻yù 嗒dā 嗟jiē 四sì 回huí 因yīn 团tuán 围wéi 圭guī 地de 坊fāng 坏huài 坑kēng 坝bà 坦tǎn 垃lā 垄lǒng 埋mái 城chéng 培péi 基jī 堆duī 堵dǔ 塔tǎ 境jìng 墓mù 多duō 够gòu 奴nú 奸jiān 她tā 好hǎo 如rú 妈mā 妒dù 妓jì 妗jìn 妙miào 妨fáng 妯zhóu 妾qiè 始shǐ 姐jiě 姑gū 姓xìng 委wěi 娃wá 娆ráo 娌lǐ 娘niáng 娶qǔ 娼chāng 婪lán 媒méi 字zì 孜zī 季jì 孩hái 宁níng 它tā 守shǒu 安ān 宋sòng 完wán 宕dàng 宗zōng 宙zhòu 宜yí 宠chǒng 客kè 室shì 宫gōng 宰zǎi 宵xiāo 寞mò 对duì 寺sì 封fēng 层céng 屋wū 屾shēn 岁suì 岩yán 崔cuī 式shì 形xíng 彩cǎi 往wǎng 征zhēng 待dài 很hěn 徒tú 忖cǔn 忻xīn 怒nù 怕pà 怛dá 怜lián 思sī 怡yí 性xìng 怪guài 怯qiè 恃shì 恕shù 恨hèn 恪kè 恰qià 恻cè 悔huǐ 情qíng 惜xī 惟wéi 惭cán 想xiǎng 愉yú 意yì 战zhàn 房fáng 所suǒ 扒bā 打dǎ 扛káng 扣kòu 扩kuò 扪mén 扮bàn 扯chě 扶fú 批pī 找zhǎo 技jì 抄chāo 把bǎ 抗kàng 折zhé 抡lūn 护hù 抬tái 抱bào 抽chōu 拄zhǔ 担dān 拈niān 拉lā 拊fǔ 拍pāi 拎līn 拐guǎi 拓tà 招zhāo 拢lǒng 拧níng 括kuò 拴shuān 拾shí 拿ná 持chí 挂guà 指zhǐ 按àn 挠náo 捅tǒng 捍hàn 捎shāo 捕bǔ 捡jiǎn 掀xiān 排pái 推tuī 揄yú 描miáo 提tí 揩kāi 揪jiū 揭jiē 搭dā 摊tān 摧cuī 摸mō 撞zhuàng 擂léi 擢zhuó 改gǎi 放fàng 政zhèng 故gù 效xiào 敏mǐn 数shù 料liào 斩zhǎn 斯sī 早zǎo 旬xún 旱hàn 时shí 旷kuàng 旺wàng 昆kūn 昌chāng 明míng 昕xīn 昙tán 星xīng 昭zhāo 是shì 晓xiǎo 晦huì 晰xī 暗àn 暮mù 曜yào 最zuì 朋péng 期qī 机jī 权quán 杆gān 李lǐ 杏xìng 材cái 村cūn 杜dù 杩mà 杭háng 松sōng 板bǎn 枇pí 枉wǎng 析xī 林lín 枚méi 果guǒ 枝zhī 枯kū 枸gǒu 柏bǎi 柘zhè 柚yòu 柠níng 查chá 柯kē 柱zhù 标biāo 栓shuān 校xiào 栩xǔ 样yàng 核hé 根gēn 格gé 桂guì 框kuàng 桐tóng 桡ráo 桶tǒng 梅méi 梓zǐ 梢shāo 检jiǎn 棋qí 棍gùn 棚péng 棵kē 椤luó 楂zhā 楫jí 楷kǎi 楸qiū 楼lóu 榆yú 槎chá 模mó 欢huān 欣xīn 欺qī 歇xiē 歉qiàn 毗pí 汁zhī 汇huì 汉hàn 汐xī 汕shàn 汗hàn 汝rǔ 江jiāng 池chí 汨mì 汪wāng 沁qìn 沂yí 沐mù 沙shā 没méi 沦lún 沪hù 沮jǔ 沱tuó 河hé 油yóu 治zhì 沾zhān 泊pō 法fǎ 泞nìng 泠líng 泡pào 泣qì 注zhù 泪lèi 洄huí 洋yáng 洛luò 洱ěr 洵xún 活huó 洼wā 洽qià 浇jiāo 浊zhuó 测cè 浙zhè 浦pǔ 浪làng 海hǎi 消xiāo 涌yǒng 涖lì 涪fú 淅xī 淇qí 淋lín 淡dàn 淮huái 混hùn 清qīng 渐jiàn 渝yú 渣zhā 渭wèi 渴kě 湘xiāng 湟huáng 湫jiǎo 滩tān 漠mò 潼tóng 濯zhuó 灯dēng 灶zào 灾zāi 灿càn 炉lú 炊chuī 炎yán 炒chǎo 炕kàng 炮pào 炷zhù 炼liàn 炽chì 烊yáng 烙lào 烛zhú 烧shāo 焊hàn 焙bèi 焚fén 煌huáng 煤méi 牧mù 特tè 狂kuáng 狄dí 狗gǒu 狙jū 狠hěn 狡jiǎo 独dú 狸lí 狼láng 猎liè 猪zhū 猫māo 玑jī 玛mǎ 玩wán 玫méi 现xiàn 玲líng 珂kē 珈jiā 珐fà 珑lóng 珞luò 琅láng 理lǐ 琪qí 琳lín 瑜yú 璀cuǐ 男nán 町tǐng 略lüè 畦qí 疝shàn 疯fēng 疲pí 疽jū 症zhèng 痒yǎng 痕hén 痛tòng 盯dīng 相xiāng 看kàn 眙yí 眬lóng 眯mī 眼yǎn 睛jīng 睡shuì 睢suī 瞄miáo 瞅chǒu 瞎xiā 矿kuàng 码mǎ 砂shā 砍kǎn 砒pī 研yán 砚yàn 砝fǎ 砣tuó 破pò 硅guī 硌gè 硝xiāo 硼péng 碣jié 碴chá 私sī 秃tū 秆gǎn 秋qiū 种zhǒng 科kē 秒miǎo 租zū 积jī 移yí 稍shāo 稚zhì 稞kē 究jiū 空kōng 穿chuān 站zhàn 符fú 笨bèn 笼lóng 等děng 筒tǒng 签qiān 简jiǎn 箱xiāng 精jīng 红hóng 纪jì 纺fǎng 练liàn 组zǔ 细xì 绍shào 经jīng 绕rào 给gěi 络luò 维wéi 罗luó 罢bà 置zhì 署shǔ 翅chì 翊yì 翎líng 翔xiáng 翕xī 翟dí 肌jī 肘zhǒu 肚dù 肝gān 肢zhī 肤fū 肥féi 肩jiān 肪fáng 肮āng 胃wèi 胆dǎn 胎tāi 胜shèng 胞bāo 胡hú 胧lóng 胳gē 胶jiāo 胺àn 脂zhī 脯pú 脸liǎn 腧shù 膜mó 艰jiān 芏dù 芡qiàn 芩qín 芭bā 芯xīn 芳fāng 芷zhǐ 芹qín 苋xiàn 苓líng 苔tái 苗miáo 苛kē 苜mù 苞bāo 苟gǒu 苦kǔ 苴jū 苻fú 茄jiā 茏lóng 茗míng 茧jiǎn 茴huí 茸róng 茹rú 荀xún 荃quán 莅lì 莆pú 莒jǔ 莓méi 莘shēn 菜cài 菩pú 菲fēi 萎wěi 萝luó 葛gé 蓦mò 蕾lěi 虹hóng 虽suī 蚂mǎ 蚍pí 蚬xiǎn 蚰yóu 蛀zhù 蛄gū 蛆qū 蛇shé 蛉líng 蛔huí 蛘yáng 蛙wā 蛟jiāo 蛤há 蛹yǒng 蜥xī 蝎xiē 蝗huáng 蝼lóu 蟆má 观guān 规guī 计jì 订dìng 认rèn 讥jī 讨tǎo 讪shàn 议yì 记jì 讲jiǎng 论lùn 讼sòng 讽fěng 设shè 访fǎng 证zhèng 诂gǔ 诃hē 诅zǔ 识shí 诏zhào 译yì 诒yí 诗shī 诚chéng 话huà 诠quán 该gāi 详xiáng 诲huì 诵sòng 请qǐng 诽fěi 课kè 谁shéi 谈tán 谋móu 谒yè 谓wèi 谕yù 谙ān 谟mó 谦qiān 财cái 败bài 贩fàn 贪tān 贻yí 赂lù 起qǐ 跑pǎo 跟gēn 路lù 轨guǐ 转zhuǎn 轮lún 软ruǎn 轲kē 轴zhóu 轻qīng 较jiào 辅fǔ 辆liàng 辈bèi 辊gǔn 辑jí 输shū 辖xiá 边biān 达dá 过guò 运yùn 近jìn 还hái 进jìn 远yuǎn 连lián 通tōng 邓dèng 邮yóu 邻lín 郊jiāo 部bù 郴chēn 都dōu 量liàng 针zhēn 钉dīng 钊zhāo 钍tǔ 钞chāo 钟zhōng 钡bèi 钤qián 钥yào 钦qīn 钪kàng 钯bǎ 钴gǔ 钼mù 钽tǎn 钿diàn 铀yóu 铂bó 铃líng 铙náo 铜tóng 铝lǚ 铡zhá 铬gè 铭míng 铰jiǎo 铵ǎn 银yín 铺pù 销xiāo 锂lǐ 锌xīn 锏jiǎn 错cuò 锚máo 锞kè 锟kūn 锤chuí 锥zhuī 锨xiān 锹qiāo 镂lòu 镜jìng 镭léi 闪shǎn 问wèn 闯chuǎng 闰rùn 闲xián 间jiān 闷mèn 闻wén 闽mǐn 阁gé 阂hé 阆làng 队duì 防fáng 阳yáng 阴yīn 阵zhèn 阻zǔ 阿ā 陀tuó 附fù 际jì 陇lǒng 限xiàn 险xiǎn 陪péi 难nán 集jí 零líng 雷léi 雹báo 霄xiāo 霖lín 霜shuāng 顶dǐng 项xiàng 须xū 顽wán 颂sòng 领lǐng 颗kē 题tí 额é 香xiāng 驭yù 驰chí 驴lǘ 驸fù 驻zhù 驼tuó 驾jià 骆luò 验yàn";
+
+/* 组词模式双字词库（3744 常用词，均由 CHAR_S 内汉字构成，每 2 字一词） */
+const WORD_S="课程眼睛欢笑愉悦温和轻松困难清晰清洁时间空间房间期间时代时期季节早晚国家村庄房屋道路铁路海洋江河森林树林花草星空星星火灾烟火烟花沙漠沙滩汽油波浪浪花食物饮料饭菜芹菜芒果果汁炒饭炒菜眼镜笔记诗句诗歌研究讨论计划设计管理统计检查检验验证体验保护保证保持支持辅助创造创作创意修改改造改进修理维修安排标准规则规律规划基因基地团结团体团队传统经验知识认识说话讲话谈话听话对话笑话问题话题标题主题难题课题结论阅读诵读唱歌独唱讲课访问请客议论批准指导指挥接待提起推动推进拉动把握找到拿到按照挂念抽空拍照招待抗议折扣排队捡起扶持扛起掀起返回回家进行现代体现设置连接相信信任记住忘记注意肯定安定完毕始终经过经历活动行动运动动作动物矿物办法法律想法看法做法说法道理知道结果如果效果全部完全安全部分分别分析科技材料价值价格财富货物胜利政治军队病房药物热情思想理想思念思维思路意思意外故意意志信念理念观念可怕怒火悔恨古怪可惜可怜诚信精神神仙神话哲理祖宗祖国狼狗猎狗肥猪骆驼铁匠铁轨银行银杏指针铭记店铺销售晚间早间时分时节时钟时速时机时政按时准时定时限时计时过时此时何时战时古时现时早期早安早饭晚安晚饭晚秋昨晚深宵明暗明星证明说明照明清明精明明理晓明远近远洋远识远祖近期接近靠近拉近附近深思深情深造深究深信深知深海深秋轻信轻慢轻症轻轨慢跑慢行慢性慢板放慢冷热冷淡冷清冷漠冷笑冷战冷酷冷饮冷菜温情温热温差温室温饱温床体温油温室温保温热点热饭热菜炎热狂热酷热加热传热导热粗细胜败起落公私阴阳河海作家财物玩物宠物怪物物体河道河床河边江边海边海军海浪海运海员海外苦海汪洋波动涌动涌现浑浊清冷清香清淡清早清秋清闲清净清理清查清点清空结清淡漠浇花淡泊淡定淡忘淡化淡季暗淡扯淡停泊沾边落泪眼泪泣诉抽泣游牧游玩游客游记游戏游说游行导游郊游秋游渐进消化消防消炎取消混浊混战混进混吃肥沃沦落洽谈接洽洼地测量测验测定检测推测观测树枝树叶树根树梢果树松树柏树梅树枯树杏树林地林区枯草枯叶枯枝枯萎枯竭桐油桂花桂树折桂梅花杏花杏仁杏林结核核查核对核销核准核定校核检核支柱地板模板样板刻板呆板古板活板铁板铜板拍板看板床板桥板油桶饭桶铁桶铁棍拐棍棋圣围棋军棋悔棋镜框边框相框菜棚草棚搭棚阁楼楼阁钟楼城楼花楼红楼顶楼修楼租楼住楼铁桥过桥造桥修桥路桥检讨检阅检定检校检点体检安检抽检标志标杆标签标点标码标音标格标价标明标记指标路标地标音标达标招标定标楷模模式模样模仿模特规模格外格式格律格调格物规格性格破格顶格空格校舍校歌校规校对校订校验校准校阅军校驾校权利权谋权限权宜政权军权主权特权维权放权集权分权树权松柏柏油榆树花样花纹花灯花蕾花苞花期红花火花菜花草地草屋草莓草药芳草割草树苗菜苗花苗苛刻苛政苦难苦闷苦痛苦战苦读苦练苦差苦活苦果苦菜苦药苦笑苦劝苦等苦守苦研苦思苦想辛苦艰苦困苦痛苦吃苦诉苦怕苦耐苦刻苦清苦芳香芳菲芳名芥菜苔菜菜地菜籽菜叶菜油菜饭菜价菜店菜摊菜板种菜浇菜割菜泡菜做菜烧菜煮菜吃菜点菜辣菜落叶落花落地落海落空落脚落定落笔落阳落星落霜落雹落雷落差落难落寞落拓村落部落脱落没落零落错落利落墓地墓穴墓志古墓公墓暮秋岁暮节拍节约节俭节油节支节食节略节抄节点节律秋节佳节情节细节音节字节名节晚节守节过节脱节枝节药材药料药草药根药叶药油药饭药食药补药治药护药防药检药测药验药研药理药性药效药香药名药价药贩药店药铺药摊药房药库药企药童药神药仙药炉药箱药霜药汁药针药管药膜药泡汉药苗药补药火药炸药眼药胃药仙药神药吃药喝药炼药种药停药阳台洛阳阴暗阴冷阴谋阴险阴云阴间阴招阴森惜阴星河星火星际行星火星零星歌星晚星晓星准星秋季秋霜秋叶初秋早秋旺季旱季四季过季雷管雷神闷雷炸雷地雷排雷霜冻结霜闪现闪动闪念火苗火海火把火炉火灶火炕火炮火灯火烟火煤火种火速火热火辣火红防火慢火温火战火炮火炉火灯火香火烧火点火放火起火玩火炎阳炎症胃炎肝炎眼炎抗炎烧煤烧饭烧香焚烧红烧炒作炒房炒热清炒炼铁炼油炼银锤炼提炼精炼简炼修炼焊接焊铁煤油煤矿煤炉煤渣炊烟炉灶香炉炼炉灶台灶神灶火灯笼灯泡灯油灯芯灯柱灯杆灯塔灯标灯箱路灯矿灯油灯煤灯红灯彩灯宫灯明灯暗灯点灯提灯挂灯观灯烛火烛台烛泪红烛花烛香烛炸响油炸炮台炮楼炮管炮筒炮响烟炮放炮打炮响炮灾区灾情灾难灾星旱灾蝗灾病灾战灾抗灾防灾消灾烟草烟叶烟道烟管烟云烟波香烟旱烟狼烟硝烟战烟炮烟煤烟油烟草烟红烟轻烟淡烟吐烟抽烟点烟牧狗疯狗狗咬家猫疯猫猎猫病猫肥猫红猫花猫猫眼猫脸猫砂猫笼猫咪家猪笨猪呆猪病猪猪脚猪油猪脂猪排猪食猪草猪菜猪棚牧猪宰猪狠狼狂狼疯狼贪狼独狼狼眼狼穴狼火猎狼打狼捕狼防狼驼队驼铃驼运牧驼树蛙蛙眼捕蛙钓蛙海蛇林蛇草蛇树蛇花蛇红蛇银蛇铁蛇铜蛇神蛇仙蛇妖蛇狠蛇活蛇蛇眼蛇信蛇胆蛇形蛇行蛇穴蛇笼蛇药蛇油捕蛇猎蛇打蛇斩蛇玩蛇怕蛇防蛇狸猫河狸果狸海狸狡诈狠辣狠话阴狠咬狠狂雷狂浪狂沙狂欢狂笑狂歌狂跑狂吃狂喝狂妄狂话狂徒疯狂轻狂诗狂独行独食独饮独酌独创独特独到独苗独眼独脚独轮独家独销唯独家规家法家财家境家信家伙店家行家玩家输家庄家娘家管家爸爸妈妈姐姐哥哥姑娘孩童童话娃娃男孩祖传宗室宗庙宗社宗旨伯伯姑姑妯娌社团社员社论社区村社结社公社团伙团员团委团部军团财团饭团军纪军规军法军政军情军机军歌军火军饷军需军区军部军阵空军铁军驻军主军领军统军治军进军从军战队战团战阵战法战略战果战利战况战机战歌战袍战炮战地战区战败战胜战和作战狠战征战守战防战抗战休战停战罢战观战助战热战笔战论战政法政纪政界政改政论政客财政县政国政邮政外政议政行政辅政仁政法则技法笔法读法吃法玩法守法护法诗法戏法规程规约规劝规定铁规明规行规清规守规破规改规定规胜数胜机胜地胜境胜游胜军胜战胜果胜任胜过胜似打败完胜全胜险胜连胜转胜取胜轻胜名胜古胜败落败坏败破败枯败家败国败笔败招败计败军败阵败诉完败全败破败落败惜败险败连败防败城郊城台城塔城池城河城桥城区城外城防城管城铁城轨古城名城边城皇城都城县城空城进城回城围城破城守城封城古村全村进村回村庄稼房顶房柱房基房主房客房租房价房证房企房改房舍住房公房私房租房验房查房造房修房进房暗房空房破房矮房客房机房库房楼房草房花房歌房屋顶屋外棚屋课外课间课时听课补课停课早课晚课通道通路通行通过通达通往通进通连通信通话通知通邮通明通晓精通通则通规通法通论通读连通相通接通打通穿通想通读通听通看通说通路程路边路过路况路数公路销路财路活路去路问路引路领路让路堵路修路铺路跑路抄路绕路险路窄路远路近路轮胎轮休轮回汽轮邮轮货轮客轮游轮油轮主轴地轴转轴轨道双轨脱轨接轨转轨改轨饭店花店店主店员客店住店守店袖标短袖窄袖挥袖领袖短袍军袍皇袍道袍睡袍戏袍披袍脱袍补给补助补办补测补查补检补验补读补记补拍补修补造补种补苗补油补食补睡补休补证补照补税补差补全补空补改补调补招补任补位补进补回补还弥补修补进补温补清补食补增补找补食油食材食料食店食客食量食指食道零食速食粗食贪食进食饮食伙食饭食菜食果食饱食咬食吃饭吃辣吃香吃饱吃坏吃病吃补吃空吃穿吃住吃喝吃玩吃货吃客吃相吃食吃草偷吃贪吃好吃难吃管吃请吃约吃陪吃喝汁喝彩喝问喝阻喝道痛喝好喝难喝饮恨饮泣饮泪痛饮狂饮贪饮对饮欢饮热饮饭厅饭量饭点便饭家饭客饭病饭软饭冷饭煮饭泡饭做饭炊饭讨饭混饭订饭点饭约饭请饭管饭饱和饱经喝饱管饱炸饺煮饺笔杆笔筒笔箱笔海笔池笔油笔芯笔管笔意笔调笔格笔体笔路笔谈笔译笔伐笔名笔社油笔彩笔红笔银笔铁笔铜笔狼笔秃笔破笔古笔妙笔神笔狂笔粗笔细笔软笔轻笔闲笔游笔暗笔明笔停笔封笔动笔起笔提笔握笔运笔行笔挥笔练笔砚台砚池铜砚铁砚古砚名砚笔砚镜筒镜箱镜台镜海镜花镜明彩镜照镜照妖铜镜铁镜银镜古镜明镜暗镜挂镜胃镜破镜钟锤钟针钟塔钟台钟响钟音钟点挂钟台钟沙钟铁钟铜钟古钟暮钟打钟撞钟响钟听钟对钟调钟钟情钟意铃响铃音校铃响铃打铃按铃听铃挂铃杠铃铜铃银铃铁铺铁矿铁砂铁杆铁柱铁管铁筒铁钉铁针铁框铁笼铁箱铁炉铁灶铁炮铁雷铁锤铁锹铁屋铁房铁塔铁道铁轮铁锚铁脚铁指铁胆铁汉铁证铁律铁法铁打铁定铁渣铁树地铁精铁破铁打铁铜铁铜匠铜铺铜矿铜砂铜杆铜柱铜管铜钉铜针铜炉铜炮铜锤铜元红铜炼铜银匠银矿银砂银板银钉银针银钟银元银库银箱银洋银须银霜银河银海银沙银滩银树银花银团纹银现银借银税银针脚针眼针管针筒针药针纺针对时针分针秒针唱针别针松针打针抽针穿针钉锤钉板钉箱钓台钓客偷钓海钓江钓河钓锤打铃锤抡锤锚地落锚起锚铭刻铭志墓铭错字错别错句错音错题错捕错拿错放错排错抄错读错听错看错认错怪错恨错付错过错位过错差错改错认错查错检错找错做错说错读错记错听错看错铺位铺租铺主铺床铺地铺道铺桥铺沙铺草铺设铺排铺张货铺饭铺油铺银铺笔铺床铺软铺地铺摊铺销量销额销价销区销地销往销行注销推销热销脱销停销限销统销代销经销分销传销外销运销锐利锐意锐志锐敏锐眼锐进锐增敏锐精锐现钞外钞点钞验钞造钞认可认定认领认祖认输认字认路认准认清认明公认识字识货识相识破识穿识别胆识通识意识故识相识结识情话闲话佳话话筒空话胡话搭话接话传话回话问话论点谈论推论论调论证论理论道定论公论时论诗论空论清论读物读音读诗读经读破读完吟读细读精读研读略读速读慢读陪读领读跟读独读导读课读早读晚读闲读借读唱戏唱机唱法唱和唱红对唱领唱跟唱吟唱诵唱轻唱放唱清唱唱名唱晓讲台讲说讲究讲理讲道讲法讲情讲信讲和讲价讲读讲明讲清讲完主讲听讲陪讲代讲精讲细讲详讲略讲简讲深讲闲讲瞎讲胡讲谈情谈笑谈吐谈地谈古谈价谈拢谈和谈完谈清恳谈私谈深谈详谈细谈简谈闲谈怪谈妄谈空谈清谈笑谈欢谈苦谈佳谈访谈约谈译音译名译注意译音译转译破译诉说诉讼起诉胜诉抗诉访客访古访查造访暗访私访回访家访问好问安问斩问政问计问病问道问理问卦问句问难提问查问请问借问设问请战请安恳请呈请提请回请议题议程议和议价议定议员提议倡议动议计议私议物议清议批改批注批阅批办批转批售批零批量分批特批痛批狠批动机移动转动主动被动启动改动终究科研调研精研研讨理论理财治理护理办理代理助理物理地理经理纹理管辖管道代管接管计较计分计谋估计活计伙计妙计佳计国计家计护林维护防护呵护守护护照证件认证签证查证领证办证维持主持持家理科眼科特技料想料理肥料香料调料意料安放安设安置安家安宁安详安好公安治安保安道安准许准点准则基准音准瞄准盯准看准听准摸准拿准吃准完结完好吃完喝完看完听完说完做完办完始祖始料创始初始起始终结冻结情结症结活结领结集结烧结板结胶结经络经期经办神经财经诗经念经诵经取经传经进货进修进站进屋进校进驻进取进化增进精进行进涌进闯进放进倒进拉进移进吃进招进调进转进回去回到回想回信回音回响回程回国回校回屋回房回温回落回调回笼回扣回神回转回路找回拿回批回打回领回接回运回传回折回绕回往回倒回现任现行现货呈现折现改名改姓改行改道改期改签改过改悔改嫁改组改调改观悔改设想设法设防设点设站增设附设特设连忙连队连任连根接连相连信守信徒信件信封信箱信筒去信情信读信看信查信听信盲信守信短信音信征信记分记名记过记恨记挂记念记取记性传记忘情忘返忘形难忘注明注音浇注标注脚注签注附注补注详注简注略注观看观音观点客观主观外观可观围观细观远观近观道观照看照料照管照护照办照做照样照抄照相驾照证照明照返照对照仿照定位定点定量定额定价定律定法定理定性定格定式定准验定标定约定注定待定特定钉定站定初检终检细检查明查清查核查对查验查测查访查办查封查扣查抄查税查阅查究调查排查暗查明查抽查细查修订修造修性修行修道修仙研修精修保修检修创设创办创利科创助推助跑助听助行助研助办借助相助支付支取支领支点支路支队支部支行支招分支组队组团组句组字组员组委组部机组分组混组统治统领统管统办统调道统法统政统军统验货验明验测验校验准核验抽验初验效验征验停靠停放停机停运停售停食停火停修停办停歇停住封停休克休想休怪病休调休罢休歇脚间歇安歇指数指引指点指明指认指证指定指名指代指靠指纹指节指法指战脚指接谈接站接机接客接货接办接理接任接界接枝接地接火接战接招接引间接嫁接搭接提取提点提早提速提价提现提货提箱提桶提字提名提防提神提倡提调菩提孩提推行推理推计推想推究推许推脱推让推倒推拿推售推移推波倒推拉远拉短拉窄拉松拉拢拉扯拉提拉抬拉扛拉运拉货拉杆拉灯拉歌拉客拉倒推拉抽拉提拉沙拉打倒打胜打输打破打折打痛打晕打坏打落打跑打听打量打点打扮打理打眼打油打饭打菜打猎打雷打闪打火打灯打草打战打脸打哈打冷打热打早打烊打价打字打样打标打分拍打棍打痛打狠打狂打双打混打对打精打围打抗打耐打经打把持把守把玩把戏把柄把式找病找苦找零找准找对找路找客好找难找拿去拿住拿定拿权拿货拿药拿问拿办捕拿偷拿担货担任担保担待担名担险轻担分担抱恨抱痛抱病抱惭抱歉抱住抱起抱回抱团抬起抬眼抬脚抬肩抬价抬杠扶抬按住按点按期按规按律按法按理按说挂记挂名挂靠挂科挂彩挂花挂果挂霜倒挂披挂念挂摸清摸排摸查轻摸偷摸暗摸挥棍挥泪挥汗挥动挥拍挥杆挥锤挥军握棍握把握住握别伸指伸脚伸进伸张拉伸引伸抽闲抽签抽油抽脂抽痛抽打抽测抽调抽取抽税抽样抽冷倒抽拍肩拍脸拍戏偷拍连拍招引招客招军招员招安招讨招租招财招灾招式招数招法招认妙招怪招狠招暗招明招花招连招过招抗税抗病抗药抗冷抗冻抗旱抗热抗拉抗折对抗顽抗阻抗抗体折价折翅折枝折花折返折转折梅转折波折对折扩张扩深扩增扩修扩改扩军扩招扩销扩音排外排他排油排烟排险排行排课排程排期排位排名排字排练排阵排屋彩排改排混排双排捕猎捕笼捕食围捕偷捕休捕揭穿揭破揭短揭晓揭膜揭封拾取拾物拾零拾级捡拾捡到捡取捡菜捡果捡花捡破摊分摊位摊点摊主摊贩摊货地摊果摊饭摊货摊设摊摧折摧破摧倒摧枯描字描红描眼描边速描细描精描轻描粗描仿描抄记抄件抄近抄家抄没抄查抄起传抄扶助扶难扶困扶病扶起扶杆扶住相扶扣捕扣查扣税扣分扣货扣证扣照扣眼扣住扣题暗扣私扣克扣相扣扛住扛货扛炮扛担扛活扛打扛雷苦扛独扛扯破扯坏扯落扯动扯拉扯闲扯清扯远胡扯瞎扯挣脱挣财挣饭挣分挣名苦挣拧松拧折拧坏拧转拧动掀倒掀落掀动掀浪掀被抡起抡动抡转抡打抡棍拢住拢集靠拢围拢拐点拐路拐道拐跑铁拐情形情况情理情意情调情分情歌情诗情境详情病情国情社情险情说情讨情领情传情调情偷情动情怡情想念想起想到空想妄想瞎想别想思量思过思政思议相思情思诗思妙思锐思意境意念意指意动刻意好意诚意深意睡意困意诗意战意特意任意如意经意定意歉意悔意恨意怒意笑意欢意古意字意句意题意旨意圣意公意私意达意志节志怪志铭志略远志神志念想念情念叨念诵纪念暗念轻念诵念妄念贪念怕冷怕热怕痛怕痒只怕怒喝怒浪怒放狂怒动怒消怒含怒悔过悔约痛悔痛恨含恨深恨可恨欢唱欢歌欢欣欢情欢好欢洽欢愉取欢讨欢欣愉欣悦欢悦和悦怡悦怪客怪花怪树怪调怪话怪笑怪病怪胎怪相难怪别怪妖怪精怪神怪惜别惜字惜时惜花痛惜怜惜叹惜怜香谦让谦和过谦诚恳坦诚精诚热诚竭诚耐冷耐热耐旱耐火耐看耐听耐读耐玩耐穿难耐诗集诗笔诗律诗格诗道诗情诗境诗仙诗圣诗社诗话古诗宋诗汉诗律诗题诗作诗吟诗诵诗抄诗论诗译诗狂诗和诗辑诗校诗刻诗传诗律句名句佳句妙句哲句病句叹句短句简句对句排句造句读句停句标句改句补句接句歌集歌神歌仙歌厅歌楼歌台歌诗歌唱歌颂国歌队歌团歌社歌村歌牧歌放歌别歌笑歌慢歌古歌名歌热歌轻歌俚歌童歌点歌听歌作歌传歌练歌对歌音响音符音量音调音律音效佳音雷音知音响动响雷响板响起打响吹响拉响唱响拍响撞响清响闷响哲思圣哲明哲神圣神妙神妖神道神通神技神法神机神计神谋神招神针神宫神庙神情神思神念神识神明神清神游神往神驰神似眼神安神定神宁神怡神分神跑神妖神地神河神江神海神火神财神战神军神诗神戏神棋神食神眼界眼红眼热眼慢眼利眼花眼暗眼明眼清眼瞎眼盲眼痛眼痒眼边眼纹眼病眼霜眼膜眼看眼盯闪眼睡眼泪眼笑眼偷眼红眼火眼法眼呆眼瞎眼盲眼阵眼棋眼题眼诗眼字眼护眼睁眼眯眼放眼过眼转眼盯住盯防盯梢瞎话瞎说瞎吹瞎忙瞎跑瞎转瞎找瞎摸瞎撞摸瞎盲童盲校盲字盲道盲区盲点盲从盲动盲打盲测法盲科盲脱盲脸庞脸霜脸膜脸红脸热脸冷破脸没脸护脸给脸挣脸描脸埋脸抬脸侧脸笑脸苦脸怒脸俏脸睡脸病脸花脸红脸肌肤护肤洁肤肌体肌理肌膜肌痛肝胆肝火肝病肝痛护肝保肝补肝清肝猪肝胆量胆略胆战胆怯胆粗胆破胆病胆汁胆管胆道胆炎猪胆苦胆独胆提胆练胆破胆怕胆胃部胃病胃痛胃热护胃保胃温胃清胃倒胃败胃肚量肚痛肚饱肚热肚肥肚空拍肚摸肚抱肚破肚饱肚拉肚猪肚指肚脂肪脂油脂香油脂树脂松脂护脂消脂去脂脱脂体脂细胞胞兄胞姐胞胎胎动胎音胎记胎病胎位保胎安胎护胎转胎脱胎落胎活胎机胎外胎破胎补胎肢体肢痛肢冷四肢肩扛肩担肩靠肩痛肩窄披肩搭肩脚程脚速脚法脚汗脚痛脚痒脚冷脚软脚轻脚慢脚短脚肥脚跟脚折脚泡脚桶脚油脚标脚码脚夫脚行脚店汗脚冻脚泡脚修脚按脚翘脚移脚停脚站脚屋脚房脚城脚岭脚床脚树脚根脚病床病员病客病家病愈病历病因病根病灶病程病况病症病征治病看病防病诈病慢病轻病疯病狂病痛改痛点痛症痛经阵痛暗痛痒痛烧痛肋痛消痛顽症怪症痒症疯症晕症热症对症痛痒挠痒消痒技痒烧痕冻痕破痕折痕划痕刮痕咬痕泪痕汗痕油痕笔痕烟痕火痕轮痕脚痕指痕疲软疲困疯话疯跑疯传玩疯价码价差价位物价地价运价货价油价煤价租价现价期价还价讨价砍价加价增价调价估价计价差价净价财税财权财主积财破财败财贪财国财公财私财货样货格货码货值货运货机货站货库货箱货主货贩到货运货领货取货堆货积货补货调货查货点货清货订货期货破货行货好货国货洋货外货海货呆货笨货所谓住所律所因此动因如何如此如故如初如期如约如数恰如诚如何如可笑可叹可靠可信可行可知许可宁可没戏没法没空没完没准埋没沦没没顶但是起床起跑起点起因起初起早起晚起意起云起烟起浪起泡起霜起痒起痛起草起名烧起吹起支起搭起造起引起揭起拿起拎起拉起扯起顶起站起涌起封起围起挂起记起念起说起讲起谈起问起数起唱起突起地区地层地形地动地热地温地宫地主地保地基地名地税地租地企地位地境地界地点地道花地沙地旱地冻地矿地肥地圣地险地活地阵地驻地空地闲地暗地外地远地坡地领地租地划地批地征地种地倒地过去过秋过期过点过分过量过多过火过油过程过路过道过河过江过海过境过界过客过问游过跑过穿过闪过划过绕过放过吃过喝过看过听过说过讲过读过做过恨过笑过病过痛过难过好过还是还好还行返还催还讨还还情还阳还招还家还清特别特点特征特性特效特级特等特佳特许特准特价特区简明简洁简约简历简论简析简译简记精简从简难点难境难办难做难看难听难闻难保难测难料难说难舍难分难安国难家难空难海难矿难排难论难暗室暗道暗路暗河暗哨暗战暗计暗谋暗码晦暗好看好听好玩难玩好穿难穿好办好话坏话好汉好客好胜好战好转恰好做好做坏做对做客做主做媒做证做保做作做活定做订做现做补做改做看做";
 
 /* ---------- 建索引 ---------- */
 const COMP = {};
@@ -440,13 +490,119 @@ function buildPool(L){
 const POOLS = LEVELS.map(buildPool);
 const LVSTAT = POOLS.map(p=>({parts:p.parts.length, pairs:p.live.length}));
 
+/* ---------- 组词模式索引与高连通词池 ---------- */
+const CHAR_BY_C = {};
+ALL2.forEach(o=>{ if(!CHAR_BY_C[o.c]) CHAR_BY_C[o.c] = o; });
+const WORD_LIST = [];
+const WORD_SET = {};
+const CHAR_WORDS = {};
+for(let i = 0; i + 1 < WORD_S.length; i += 2){
+  const w = WORD_S.slice(i, i + 2);
+  if(WORD_SET[w]) continue;
+  WORD_SET[w] = 1;
+  WORD_LIST.push(w);
+  const a = w[0], b = w[1];
+  (CHAR_WORDS[a] || (CHAR_WORDS[a] = [])).push(w);
+  if(b !== a) (CHAR_WORDS[b] || (CHAR_WORDS[b] = [])).push(w);
+}
+
+const WLEVELS = [
+  {n:"蒙学", size:24, rise:22, d:"常用词密集，拼字后顺手连成日常词"},
+  {n:"童试", size:32, rise:20, d:"百余常见双字词，留盘组词节奏舒适"},
+  {n:"乡试", size:48, rise:18, d:"两百六十余词，考验留字布局眼光"},
+  {n:"会试", size:78, rise:16, d:"七百余词广域联结，连消收益极高"},
+  {n:"殿试", size:100, rise:14, d:"千词大池全开，词海无涯凭真功"},
+];
+const WPOOLS = (()=>{
+  const radToChars = {};
+  ALL2.forEach(o=>{
+    (radToChars[o.p[0]] || (radToChars[o.p[0]] = [])).push([o.c, o.p[1]]);
+    if(o.p[1] !== o.p[0]) (radToChars[o.p[1]] || (radToChars[o.p[1]] = [])).push([o.c, o.p[0]]);
+  });
+  const charToWi = {};
+  WORD_LIST.forEach((w, i)=>{
+    (charToWi[w[0]] || (charToWi[w[0]] = [])).push(i);
+    if(w[1] !== w[0]) (charToWi[w[1]] || (charToWi[w[1]] = [])).push(i);
+  });
+  const wdegAll = {};
+  WORD_LIST.forEach(w=>{ wdegAll[w[0]] = (wdegAll[w[0]]||0)+1; wdegAll[w[1]] = (wdegAll[w[1]]||0)+1; });
+  const topC = Object.keys(wdegAll).sort((a,b)=>wdegAll[b]-wdegAll[a]).slice(0, 35);
+  const radSc = {};
+  topC.forEach(c=>{
+    const o = CHAR_BY_C[c]; if(!o) return;
+    radSc[o.p[0]] = (radSc[o.p[0]]||0) + wdegAll[c];
+    radSc[o.p[1]] = (radSc[o.p[1]]||0) + wdegAll[c];
+  });
+  const order = Object.keys(radSc).sort((a,b)=>radSc[b]-radSc[a]).slice(0, 4);
+  const pset = new Set(order);
+  const curC = new Set();
+  ALL2.forEach(o=>{ if(pset.has(o.p[0]) && pset.has(o.p[1])) curC.add(o.c); });
+  const allR = Object.keys(radToChars);
+  while(order.length < 100){
+    let bestR = null, bestG = -1, bestAdd = null;
+    for(const r of allR){
+      if(pset.has(r)) continue;
+      const added = [];
+      for(const [c, other] of radToChars[r]){
+        if(!curC.has(c) && (pset.has(other) || other === r)) added.push(c);
+      }
+      if(!added.length) continue;
+      const addSet = new Set(added);
+      const newW = new Set();
+      for(const c of added){
+        const list = charToWi[c]; if(!list) continue;
+        for(const wi of list){
+          const w = WORD_LIST[wi];
+          if((curC.has(w[0]) || addSet.has(w[0])) && (curC.has(w[1]) || addSet.has(w[1]))) newW.add(wi);
+        }
+      }
+      const g = newW.size * 15 + added.length;
+      if(g > bestG){ bestG = g; bestR = r; bestAdd = addSet; }
+    }
+    if(!bestR) break;
+    order.push(bestR); pset.add(bestR);
+    bestAdd.forEach(c=>curC.add(c));
+  }
+  return WLEVELS.map(L=>{
+    const rs = new Set(order.slice(0, L.size));
+    const live = ALL2.filter(o=>rs.has(o.p[0]) && rs.has(o.p[1]));
+    const ok = {}, byChar = {};
+    live.forEach(o=>{ ok[o.p[0] + o.p[1]] = o; if(!byChar[o.c]) byChar[o.c] = o; });
+    const words = WORD_LIST.filter(w=>byChar[w[0]] && byChar[w[1]]);
+    const wdeg = {}, partners = {};
+    words.forEach(w=>{
+      wdeg[w[0]] = (wdeg[w[0]]||0) + 1;
+      wdeg[w[1]] = (wdeg[w[1]]||0) + 1;
+      (partners[w[0]] || (partners[w[0]] = new Set())).add(w[1]);
+      (partners[w[1]] || (partners[w[1]] = new Set())).add(w[0]);
+    });
+    const w = {};
+    live.forEach(o=>{
+      const mul = wdeg[o.c] ? 3 : 1;
+      o.p.forEach(x=>{ w[x] = (w[x]||0) + mul; });
+    });
+    const parts = [...rs].filter(x=>w[x] > 0);
+    return {parts, wts:parts.map(x=>w[x]), ok, live, byChar, words, wdeg, partners};
+  });
+})();
+const WLVSTAT = WPOOLS.map(p=>({parts:p.parts.length, pairs:p.live.length, words:p.words.length}));
+
+let MODE = "word";
+try{ const m = localStorage.getItem("cangjie.mode"); if(m === "char" || m === "word") MODE = m; }catch(e){}
+function setMode(m){
+  MODE = m;
+  try{ localStorage.setItem("cangjie.mode", m); }catch(e){}
+  title();
+}
+
 /* ---------- 存档 ---------- */
 const SKEY = "cangjie.v1";
-let SAVE = {seen:{}, best:0, plays:0};
+let SAVE = {seen:{}, words:{}, best:0, wbest:0, plays:0};
 try{
   const raw = localStorage.getItem(SKEY);
   if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object"){
-    SAVE.seen = o.seen || {}; SAVE.best = +o.best || 0; SAVE.plays = +o.plays || 0;
+    SAVE.seen = o.seen || {}; SAVE.words = o.words || {};
+    SAVE.best = +o.best || 0; SAVE.wbest = +o.wbest || 0; SAVE.plays = +o.plays || 0;
   } }
 }catch(e){}
 function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(SAVE)); }catch(e){} }
@@ -508,20 +664,30 @@ function pairCC(first, second){
   if(!first || !second) return null;
   return G.ok[first + second] || null;
 }
-/* 按两格的位置判方向，再查 */
+/* 按两格的位置判方向，再查（仅偏旁砖之间成字） */
 function pairAt(x1,y1,x2,y2){
   const A = at(x1,y1), B = at(x2,y2);
-  if(!A || !B) return null;
+  if(!A || !B || A.kind !== "part" || B.kind !== "part") return null;
   const aFirst = (y1 === y2) ? (x1 < x2) : (y1 > y2);
   return pairCC(aFirst ? A.c : B.c, aFirst ? B.c : A.c);
 }
+/* 组词模式：两枚相邻的「成字砖」按左先右后 / 上先下后组成双字词 */
+function wordAt(x1,y1,x2,y2){
+  if(!G || G.mode !== "word") return null;
+  const A = at(x1,y1), B = at(x2,y2);
+  if(!A || !B || A.kind !== "char" || B.kind !== "char") return null;
+  const aFirst = (y1 === y2) ? (x1 < x2) : (y1 > y2);
+  const w = aFirst ? (A.c + B.c) : (B.c + A.c);
+  return WORD_SET[w] ? w : null;
+}
 
-function mkTile(ch){
+function mkTile(ch, kind){
+  const k = kind || "part";
   const e = document.createElement("div");
-  e.className = "tl el-" + el5(ch);
+  e.className = "tl" + (k === "char" ? " ch" : "") + " el-" + (k === "char" ? ((CHAR_BY_C[ch]||{}).el || "无") : el5(ch));
   const g = document.createElement("i"); g.textContent = ch; e.appendChild(g);
   pool.insertBefore(e, flyL);
-  return {c:ch, e, x:0, y:0};
+  return {c:ch, kind:k, e, x:0, y:0};
 }
 
 function layout(instant){
@@ -534,53 +700,92 @@ function layout(instant){
   }
 }
 
-/* 出块：按「这个部件能参与多少对」加权，纯随机的话一半部件是死子 */
+/* 出块：组词模式下若盘面已有「成字砖」，自动适度提高其搭档字所需偏旁的出现率，避免孤字卡盘 */
 function pick(){
-  const p = G.parts, w = G.wts;
-  let r = Math.random() * G.wsum;
+  const p = G.parts;
+  let w = G.wts, sum = G.wsum;
+  if(G.mode === "word" && G.partners){
+    const boost = {};
+    let hasBoost = false;
+    for(let i = 0; i < G.b.length; i++){
+      const t = G.b[i];
+      if(!t || t.kind !== "char") continue;
+      const ps = G.partners[t.c]; if(!ps) continue;
+      ps.forEach(pc=>{
+        const o = G.byChar[pc]; if(!o) return;
+        boost[o.p[0]] = (boost[o.p[0]]||0) + 3;
+        boost[o.p[1]] = (boost[o.p[1]]||0) + 3;
+        hasBoost = true;
+      });
+    }
+    if(hasBoost){
+      w = p.map((ch, idx)=> G.wts[idx] + (boost[ch]||0));
+      sum = w.reduce((a,b)=>a + b, 0);
+    }
+  }
+  let r = Math.random() * sum;
   for(let i = 0; i < p.length; i++){ r -= w[i]; if(r <= 0) return p[i]; }
   return p[p.length-1];
 }
-/* 放一块，尽量不跟已有的邻居直接凑成字 —— 一开局就满屏现成的对，
-   「划一下让它们碰上」这件事就没意义了。试不出来就算了，不死循环。 */
+/* 放一块，尽量不跟已有的邻居直接凑成字 */
 function pickFree(x,y){
   for(let i = 0; i < 40; i++){
     const c = pick();
     const L = at(x-1,y), R = at(x+1,y), U = at(x,y+1), D = at(x,y-1);
-    /* 四个方向、两种顺序都不能现成成字 */
-    if(!(L && pairCC(L.c, c)) && !(R && pairCC(c, R.c)) &&
-       !(U && pairCC(U.c, c)) && !(D && pairCC(c, D.c))) return c;
+    if(!(L && L.kind === "part" && pairCC(L.c, c)) && !(R && R.kind === "part" && pairCC(c, R.c)) &&
+       !(U && U.kind === "part" && pairCC(U.c, c)) && !(D && D.kind === "part" && pairCC(c, D.c))) return c;
   }
   return pick();
 }
 
 function newGame(lv){
-  const L = LEVELS[lv], P = POOLS[lv];
+  const isW = MODE === "word";
+  const L = isW ? WLEVELS[lv] : LEVELS[lv];
+  const P = isW ? WPOOLS[lv] : POOLS[lv];
   [...pool.querySelectorAll(".tl")].forEach(e=>e.remove());
   G = {
-    lv, L, ok:P.ok, b:new Array(W*H).fill(null),
+    mode:MODE, lv, L, ok:P.ok, b:new Array(W*H).fill(null),
     parts:P.parts, wts:P.wts, wsum:P.wts.reduce((a,b)=>a + b, 0),
-    score:0, made:[], combo:0, best:0, news:0,
+    byChar:P.byChar || null, wdeg:P.wdeg || null, partners:P.partners || null,
+    wordsInPool:P.words ? P.words.length : 0,
+    score:0, made:[], wordsMade:[], combo:0, best:0, news:0, wnews:0,
     goal:null, shuf:3,
     riseEvery:L.rise, riseT:0, over:false, idle:performance.now(), busy:false,
     pairsInPool:P.live.length
   };
   fit();
-  for(let y = 0; y < 5; y++) for(let x = 0; x < W; x++) put(x, y, mkTile(pickFree(x,y)));
+  for(let y = 0; y < 5; y++) for(let x = 0; x < W; x++) put(x, y, mkTile(pickFree(x,y), "part"));
   layout(true);
   newGoal();
-  document.getElementById("lvtag").textContent = L.n + " · " + G.pairsInPool + "字";
+  document.getElementById("lvtag").textContent = isW
+    ? ("组词 · " + L.n)
+    : (L.n + " · " + G.pairsInPool + "字");
+  document.getElementById("munit").textContent = isW ? "词" : "字";
+  document.getElementById("clab").textContent = isW ? "词卷" : "字卷";
+  document.getElementById("bScroll").textContent = isW ? "词\u2009卷" : "字\u2009卷";
   hud();
-  document.getElementById("tick").textContent = "";
+  document.getElementById("tick").textContent = isW ? "先拼字留盘，再将两枚金玉成字砖拼成词消除" : "";
   stripReset();
   document.getElementById("veil").classList.add("hide");
   pool.classList.remove("over", "tight");
   tickLoop();
 }
 
-/* ---------- 这一盘现在还能凑出哪些字 ----------
-   97 个相邻位置各试换一次，一轮不到八百次查表，随便算。
-   有了这张表，目标字和提示都有了着落，也不会给出一个其实凑不出来的目标。 */
+/* ---------- 这一盘现在还能凑出哪些字 / 词 ---------- */
+function boardCharsSet(){
+  const s = {};
+  for(let i = 0; i < G.b.length; i++){
+    const t = G.b[i]; if(t && t.kind === "char") s[t.c] = 1;
+  }
+  return s;
+}
+function findPartnerWord(ch, bchars){
+  for(const x in bchars){
+    if(WORD_SET[ch + x]) return ch + x;
+    if(WORD_SET[x + ch]) return x + ch;
+  }
+  return "";
+}
 function allMoves(){
   const out = [];
   for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) for(const d of [[1,0],[0,1]]){
@@ -588,43 +793,84 @@ function allMoves(){
     const A = at(x,y), B = at(bx,by);
     if(!A || !B) continue;
     put(x,y,B); put(bx,by,A);
-    const got = [];
+    const got = [], gotW = [];
     for(const [cx,cy] of [[x,y],[bx,by]]){
       if(!at(cx,cy)) continue;
       for(const e of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const w = wordAt(cx, cy, cx+e[0], cy+e[1]);
+        if(w && gotW.indexOf(w) < 0) gotW.push(w);
         const o = pairAt(cx, cy, cx+e[0], cy+e[1]);
         if(o && got.indexOf(o) < 0) got.push(o);
       }
     }
     put(x,y,A); put(bx,by,B);
-    if(got.length) out.push({a:{x,y}, b:{x:bx,y:by}, got});
+    if(got.length || gotW.length) out.push({a:{x,y}, b:{x:bx,y:by}, got, gotW});
   }
   return out;
 }
 
-/* 目标字只从「这一步就能凑出来的」里面挑，而且优先挑你字卷里还没有的。
-   凑不出来的目标比没有目标更让人烦。 */
 function newGoal(){
   const mv = allMoves();
+  if(G.mode === "word"){
+    const wpool = [];
+    mv.forEach(m => m.gotW.forEach(w => { if(wpool.indexOf(w) < 0) wpool.push(w); }));
+    if(wpool.length){
+      const freshW = wpool.filter(w => !SAVE.words[w]);
+      const fromW = freshW.length ? freshW : wpool;
+      G.goal = {type:"word", w:fromW[(Math.random()*fromW.length)|0]};
+      drawGoal(); return;
+    }
+    const bchars = boardCharsSet();
+    const cpool = [];
+    mv.forEach(m => m.got.forEach(o => { if(cpool.indexOf(o) < 0) cpool.push(o); }));
+    if(!cpool.length){ G.goal = null; drawGoal(); return; }
+    const paired = cpool.map(o=>({o, pw:findPartnerWord(o.c, bchars)})).filter(x=>x.pw);
+    if(paired.length){
+      const pickP = paired[(Math.random()*paired.length)|0];
+      G.goal = {type:"char", o:pickP.o, pw:pickP.pw};
+      drawGoal(); return;
+    }
+    const wordable = cpool.filter(o => G.wdeg && G.wdeg[o.c]);
+    const fromC = wordable.length ? wordable : cpool;
+    G.goal = {type:"char", o:fromC[(Math.random()*fromC.length)|0], pw:""};
+    drawGoal(); return;
+  }
   const pool2 = [];
   mv.forEach(m => m.got.forEach(o => { if(pool2.indexOf(o) < 0) pool2.push(o); }));
   if(!pool2.length){ G.goal = null; drawGoal(); return; }
   const fresh = pool2.filter(o => !SAVE.seen[o.c]);
   const from = fresh.length ? fresh : pool2;
-  G.goal = from[(Math.random() * from.length) | 0];
+  G.goal = {type:"char", o:from[(Math.random() * from.length) | 0], pw:""};
   drawGoal();
 }
 function drawGoal(){
   const g = document.getElementById("goal");
-  if(!G || !G.goal){ g.innerHTML = '凑 <b>—</b>'; return; }
-  g.innerHTML = '凑 <b>' + G.goal.c + '</b> <i>' + G.goal.p.join("→") + '</i>' +
-                (SAVE.seen[G.goal.c] ? '' : ' <em>新</em>');
+  if(!G || !G.goal){ g.innerHTML = G && G.mode === "word" ? '组 <b>—</b>' : '凑 <b>—</b>'; return; }
+  if(G.goal.type === "word"){
+    g.innerHTML = '组 <b>' + G.goal.w + '</b> <i>一滑即消</i>' + (SAVE.words[G.goal.w] ? '' : ' <em>新</em>');
+    return;
+  }
+  const o = G.goal.o;
+  if(G.mode === "word"){
+    g.innerHTML = '拼 <b>' + o.c + '</b> <i>' + o.p.join("→") + (G.goal.pw ? '·组' + G.goal.pw : '') + '</i>';
+  } else {
+    g.innerHTML = '凑 <b>' + o.c + '</b> <i>' + o.p.join("→") + '</i>' + (SAVE.seen[o.c] ? '' : ' <em>新</em>');
+  }
 }
-/* 目标被别的办法弄没了（比如顶上来一行把它拆了），立刻换一个能凑的 */
 function checkGoal(){
   if(!G.goal) return newGoal();
   const mv = allMoves();
-  for(const m of mv) if(m.got.indexOf(G.goal) >= 0) return;
+  if(G.mode === "word"){
+    const hasAnyWord = mv.some(m => m.gotW.length > 0);
+    if(G.goal.type === "word"){
+      for(const m of mv) if(m.gotW.indexOf(G.goal.w) >= 0) return;
+      return newGoal();
+    }
+    if(hasAnyWord) return newGoal();
+    for(const m of mv) if(m.got.indexOf(G.goal.o) >= 0) return;
+    return newGoal();
+  }
+  for(const m of mv) if(m.got.indexOf(G.goal.o) >= 0) return;
   newGoal();
 }
 
@@ -633,71 +879,92 @@ function clearHint(){ [...pool.querySelectorAll(".tl.hint")].forEach(e=>e.classL
 function showHint(){
   clearHint();
   const mv = allMoves(); if(!mv.length) return;
-  /* 先指向目标字那一步 */
-  const m = mv.find(v => G.goal && v.got.indexOf(G.goal) >= 0) || mv[(Math.random()*mv.length)|0];
+  let m = null;
+  if(G.goal){
+    m = mv.find(v => G.goal.type === "word" ? v.gotW.indexOf(G.goal.w) >= 0 : v.got.indexOf(G.goal.o) >= 0);
+  }
+  if(!m) m = mv.find(v => v.gotW.length > 0) || mv[(Math.random()*mv.length)|0];
   [at(m.a.x,m.a.y), at(m.b.x,m.b.y)].forEach(t => { if(t) t.e.classList.add("hint"); });
+}
+function clearAllies(){ [...pool.querySelectorAll(".tl.ally")].forEach(e=>e.classList.remove("ally")); }
+function highlightAllies(t){
+  clearAllies();
+  if(!G || G.mode !== "word" || !t || t.kind !== "char") return;
+  for(let i = 0; i < G.b.length; i++){
+    const u = G.b[i];
+    if(!u || u === t || u.kind !== "char") continue;
+    if(WORD_SET[t.c + u.c] || WORD_SET[u.c + t.c]) u.e.classList.add("ally");
+  }
 }
 
 /* ---------- 交换 ---------- */
 function swap(a, b){
   if(G.over || G.busy) return;
-  G.idle = performance.now(); clearHint();
+  G.idle = performance.now(); clearHint(); clearAllies();
   const A = at(a.x,a.y), B = at(b.x,b.y);
   if(!A || !B) return;
   put(a.x, a.y, B); put(b.x, b.y, A);
   layout(false);
   setTimeout(()=>{
-    /* 只认跟这两块有关的相邻对。整盘扫的话，底下那些本来就挨着的
-       也会被一起吃掉，玩家什么都没做就清场了。 */
     const cells = [a, b];
-    const seen = {}, hits = [];
+    const seenW = {}, wordHits = [];
+    const seenC = {}, charHits = [];
+    if(G.mode === "word"){
+      cells.forEach(p=>{
+        if(!at(p.x, p.y)) return;
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{
+          const q = {x:p.x+d[0], y:p.y+d[1]};
+          const w = wordAt(p.x, p.y, q.x, q.y); if(!w) return;
+          const k = [idx(p.x,p.y), idx(q.x,q.y)].sort((m,n)=>m-n).join(",");
+          if(seenW[k]) return; seenW[k] = 1;
+          wordHits.push({w, a:{x:p.x,y:p.y}, b:{x:q.x,y:q.y}});
+        });
+      });
+    }
     cells.forEach(p=>{
-      const t = at(p.x, p.y); if(!t) return;
+      if(!at(p.x, p.y)) return;
       [[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{
         const q = {x:p.x+d[0], y:p.y+d[1]};
-        if(!at(q.x, q.y)) return;
         const o = pairAt(p.x, p.y, q.x, q.y); if(!o) return;
         const k = [idx(p.x,p.y), idx(q.x,q.y)].sort((m,n)=>m-n).join(",");
-        if(seen[k]) return; seen[k] = 1;
-        hits.push({o, a:{x:p.x,y:p.y}, b:{x:q.x,y:q.y}});
+        if(seenC[k]) return; seenC[k] = 1;
+        charHits.push({o, a:{x:p.x,y:p.y}, b:{x:q.x,y:q.y}});
       });
     });
-    if(!hits.length){
-      /* 划错不扣任何东西 —— 代价只是这一下没清出空位，而偏旁还在往上顶。
-         连击断了，就是全部的惩罚。 */
+    if(!wordHits.length && !charHits.length){
       flash(a); flash(b);
       G.combo = 0;
-      say("不成字");
+      say(G.mode === "word" ? "不成字也不成词" : "不成字");
       hud(); checkGoal();
       return;
     }
-    fuse(hits);
+    if(G.mode === "word") resolveWordTurn(wordHits, charHits, b);
+    else fuse(charHits);
   }, 80);
 }
 function flash(p){ const t = at(p.x,p.y); if(!t) return; t.e.classList.add("bad"); setTimeout(()=>t.e.classList.remove("bad"), 230); }
 
+/* 经典拼字消除 */
 function fuse(hits){
   G.busy = true;
   const used = {};
   const real = [];
   hits.forEach(h=>{
     const ka = idx(h.a.x,h.a.y), kb = idx(h.b.x,h.b.y);
-    if(used[ka] || used[kb]) return;           /* 一块只能用一次 */
+    if(used[ka] || used[kb]) return;
     used[ka] = used[kb] = 1; real.push(h);
   });
-  /* 连击按「连续几次划对」算，不看时间 —— 休闲游戏不该逼人手快。
-     划错一次清零，这是唯一的惩罚。 */
   G.combo++;
   if(G.combo > G.best) G.best = G.combo;
   const mult = Math.min(8, G.combo);
-  let shout = "";
 
   real.forEach(h=>{
+    let shout = "";
     const base = 10 * (h.o.t === 3 ? 4 : h.o.t === 2 ? 2 : 1);
     G.score += base * mult;
     const fresh = !SAVE.seen[h.o.c];
     if(fresh){ G.score += 100; G.news++; shout = "新字"; }
-    if(G.goal && h.o === G.goal){
+    if(G.goal && G.goal.type === "char" && h.o === G.goal.o){
       G.score += 150;
       document.getElementById("goal").classList.add("hit");
       setTimeout(()=>document.getElementById("goal").classList.remove("hit"), 500);
@@ -717,8 +984,6 @@ function fuse(hits){
   save(); hud();
   setTimeout(()=>{
     gravity(); layout(false); G.busy = false;
-    /* 手快的人消得比顶上来的快，池子会见底 —— 空着没法玩，补一行。
-       全清了额外给分，这是奖励不是惩罚。 */
     const left = G.b.filter(Boolean).length;
     if(left === 0){ G.score += 300; say("清池 +300"); }
     if(left < W * 2){ G.riseT = 0; riseRow(); }
@@ -726,12 +991,128 @@ function fuse(hits){
   }, 120);
 }
 
+/* 组词模式：先成词消除，再拼字留盘（孤字自动兜底自消），重力后自动检测连成词 */
+function resolveWordTurn(wordHits, charHits, preferPos, isChain){
+  G.busy = true;
+  const used = {};
+  const realW = [], realC = [];
+  wordHits.forEach(h=>{
+    const ka = idx(h.a.x,h.a.y), kb = idx(h.b.x,h.b.y);
+    if(used[ka] || used[kb]) return;
+    used[ka] = used[kb] = 1; realW.push(h);
+  });
+  charHits.forEach(h=>{
+    const ka = idx(h.a.x,h.a.y), kb = idx(h.b.x,h.b.y);
+    if(used[ka] || used[kb]) return;
+    used[ka] = used[kb] = 1; realC.push(h);
+  });
+  G.combo++;
+  if(G.combo > G.best) G.best = G.combo;
+  const mult = Math.min(8, G.combo);
+
+  realW.forEach(h=>{
+    let shout = isChain ? "连成词" : "";
+    G.score += 120 * mult;
+    const freshW = !SAVE.words[h.w];
+    if(freshW){ G.score += 150; G.wnews++; if(!shout) shout = "新词"; }
+    if(G.goal && G.goal.type === "word" && G.goal.w === h.w){
+      G.score += 200;
+      document.getElementById("goal").classList.add("hit");
+      setTimeout(()=>document.getElementById("goal").classList.remove("hit"), 500);
+      G.goal = null;
+      if(!shout) shout = "正是此词";
+    }
+    G.riseT = Math.max(0, G.riseT - G.riseEvery * 0.35);
+    G.wordsMade.push(h.w);
+    if(freshW) SAVE.words[h.w] = 1; else SAVE.words[h.w]++;
+    [h.a, h.b].forEach(p=>{
+      const t = at(p.x,p.y); if(!t) return;
+      t.e.classList.add("ink","pop");
+      const te = t.e; setTimeout(()=>te.remove(), 230);
+      put(p.x, p.y, null);
+    });
+    showWordFly(h, shout);
+  });
+
+  realC.forEach(h=>{
+    let shout = "";
+    G.score += 25 * mult;
+    const fresh = !SAVE.seen[h.o.c];
+    if(fresh){ G.score += 60; G.news++; shout = "新字"; }
+    if(G.goal && G.goal.type === "char" && h.o === G.goal.o){
+      G.score += 80;
+      document.getElementById("goal").classList.add("hit");
+      setTimeout(()=>document.getElementById("goal").classList.remove("hit"), 500);
+      G.goal = null;
+    }
+    G.made.push(h.o.c);
+    if(fresh) SAVE.seen[h.o.c] = 1; else SAVE.seen[h.o.c]++;
+
+    const canWord = !!(G.wdeg && G.wdeg[h.o.c]);
+    if(!canWord){
+      /* 兜底防死锁：该字在本关词库无搭档，直接自消不占格 */
+      [h.a, h.b].forEach(p=>{
+        const t = at(p.x,p.y); if(!t) return;
+        t.e.classList.add("ink","pop");
+        const te = t.e; setTimeout(()=>te.remove(), 230);
+        put(p.x, p.y, null);
+      });
+      showForgeFly(h, "独字消", true);
+    } else {
+      /* 两偏旁合二为一，化作「金玉成字砖」留在格中等待组词 */
+      const keepB = preferPos && h.b.x === preferPos.x && h.b.y === preferPos.y;
+      const keepP = keepB ? h.b : h.a, dropP = keepB ? h.a : h.b;
+      const dt = at(dropP.x, dropP.y);
+      if(dt){ dt.e.classList.add("pop"); const de = dt.e; setTimeout(()=>de.remove(), 220); put(dropP.x, dropP.y, null); }
+      const kt = at(keepP.x, keepP.y);
+      if(kt){
+        kt.kind = "char"; kt.c = h.o.c;
+        kt.e.className = "tl ch el-" + h.o.el + " forge";
+        kt.e.firstChild.textContent = h.o.c;
+        setTimeout(()=>{ if(kt.e) kt.e.classList.remove("forge"); }, 380);
+      }
+      showForgeFly(h, shout || "留盘组词", false);
+    }
+  });
+
+  save(); hud();
+  setTimeout(()=>{
+    gravity(); layout(false);
+    /* 检查重力落下或刚落盘的成字砖是否自动与相邻成字砖凑成词语（连成词！） */
+    const chain = findBoardWords();
+    if(chain.length){
+      setTimeout(()=>resolveWordTurn(chain, [], null, true), 260);
+      return;
+    }
+    G.busy = false;
+    const left = G.b.filter(Boolean).length;
+    if(left === 0){ G.score += 300; say("清池 +300"); }
+    if(left < W * 2){ G.riseT = 0; riseRow(); }
+    checkGoal(); warn(); hud();
+  }, 145);
+}
+
+function findBoardWords(){
+  const hits = [], used = {};
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
+    const A = at(x,y); if(!A || A.kind !== "char") continue;
+    for(const d of [[1,0],[0,1]]){
+      const nx = x + d[0], ny = y + d[1];
+      const w = wordAt(x, y, nx, ny); if(!w) continue;
+      const ka = idx(x,y), kb = idx(nx,ny);
+      if(used[ka] || used[kb]) continue;
+      used[ka] = used[kb] = 1;
+      hits.push({w, a:{x,y}, b:{x:nx,y:ny}});
+    }
+  }
+  return hits;
+}
+
 function showFly(h, shout){
   const d = document.createElement("div");
   d.className = "pr el-" + h.o.el;
   const cx = (h.a.x + h.b.x + 1) / 2 * TS, cy = (H - 1 - (h.a.y + h.b.y) / 2) * TS + TS / 2;
   d.style.left = cx + "px"; d.style.top = cy + "px";
-  /* 往上面的字卷条飞 */
   const st = document.getElementById("strip"), fr = flyL.getBoundingClientRect();
   if(st){ const sr = st.getBoundingClientRect();
     d.style.setProperty("--dx", (sr.left + Math.min(sr.width - 20, 40 + G.made.length % 12 * 26) - fr.left - cx) + "px");
@@ -744,13 +1125,53 @@ function showFly(h, shout){
   tk.innerHTML = "<b>" + h.o.c + "</b> " + (h.o.py||"") +
     "　" + h.o.p.join(" → ") + (G.combo > 1 ? "　连击 ×" + Math.min(8, G.combo) : "");
 }
+function showForgeFly(h, tag, cleared){
+  const d = document.createElement("div");
+  d.className = "pr soft el-" + h.o.el;
+  const cx = (h.a.x + h.b.x + 1) / 2 * TS, cy = (H - 1 - (h.a.y + h.b.y) / 2) * TS + TS / 2;
+  d.style.left = cx + "px"; d.style.top = cy + "px";
+  d.style.setProperty("--dx", "0px"); d.style.setProperty("--dy", "-42px");
+  d.innerHTML = "<b>" + h.o.c + "</b><s>" + tag + "</s><i>" + (cleared ? "消" : "字") + "</i>";
+  flyL.appendChild(d);
+  setTimeout(()=>d.remove(), 660);
+  const tk = document.getElementById("tick");
+  const ps = G.partners && G.partners[h.o.c] ? [...G.partners[h.o.c]].slice(0, 4) : [];
+  tk.innerHTML = "<b>" + h.o.c + "</b> " + (h.o.py||"") +
+    (cleared ? " · 独字已消" : (" · 已留盘" + (ps.length ? "（可搭 " + ps.join("/") + "）" : "")));
+}
+function showWordFly(h, shout){
+  const d = document.createElement("div");
+  d.className = "pr wd";
+  const cx = (h.a.x + h.b.x + 1) / 2 * TS, cy = (H - 1 - (h.a.y + h.b.y) / 2) * TS + TS / 2;
+  d.style.left = cx + "px"; d.style.top = cy + "px";
+  const st = document.getElementById("strip"), fr = flyL.getBoundingClientRect();
+  if(st){ const sr = st.getBoundingClientRect();
+    d.style.setProperty("--dx", (sr.left + Math.min(sr.width - 28, 46 + G.wordsMade.length % 6 * 36) - fr.left - cx) + "px");
+    d.style.setProperty("--dy", (sr.top + sr.height / 2 - fr.top - cy) + "px"); }
+  else { d.style.setProperty("--dx", "0px"); d.style.setProperty("--dy", "-120px"); }
+  const py = ((PYMAP[h.w[0]]||"") + " " + (PYMAP[h.w[1]]||"")).trim();
+  d.innerHTML = "<b>" + h.w + "</b><s>" + (shout ? shout + " · " : "") + py + "</s><i>词</i>";
+  flyL.appendChild(d);
+  setTimeout(()=>{ d.remove(); stripAddWord(h.w); }, 880);
+  const tk = document.getElementById("tick");
+  tk.innerHTML = "<b>" + h.w + "</b> " + py + " · 成词消除！" + (G.combo > 1 ? " 连击 ×" + Math.min(8, G.combo) : "");
+}
 function stripAdd(o){
   const st = document.getElementById("strip"); if(!st) return;
   const b = document.createElement("b"); b.textContent = o.c; if(o.t === 3) b.className = "r";
   st.insertBefore(b, st.querySelector("em"));
   const all = st.querySelectorAll("b"); if(all.length > 11) all[0].remove();
 }
-function stripReset(){ const st = document.getElementById("strip"); if(st) st.innerHTML = "<span>成字</span><em></em>"; }
+function stripAddWord(w){
+  const st = document.getElementById("strip"); if(!st) return;
+  const b = document.createElement("b"); b.className = "w"; b.textContent = w;
+  st.insertBefore(b, st.querySelector("em"));
+  const all = st.querySelectorAll("b"); if(all.length > 5) all[0].remove();
+}
+function stripReset(){
+  const st = document.getElementById("strip");
+  if(st) st.innerHTML = "<span>" + (G && G.mode === "word" ? "成词" : "成字") + "</span><em></em>";
+}
 
 function say(s){ document.getElementById("tick").innerHTML = "<b>" + s + "</b>"; }
 
@@ -789,7 +1210,7 @@ function riseRow(){
     const h = colH(x);
     for(let y = h; y > 0; y--) put(x, y, at(x, y-1));
     put(x, 0, null);
-    const t = mkTile(pickFree(x, 0));
+    const t = mkTile(pickFree(x, 0), "part");
     t.e.classList.add("rise");
     put(x, 0, t);
   });
@@ -829,11 +1250,12 @@ function shuffle(){
 
 function hud(){
   if(!G) return;
-  document.getElementById("mn").textContent = G.made.length;
+  const isW = G.mode === "word";
+  document.getElementById("mn").textContent = isW ? G.wordsMade.length : G.made.length;
   document.getElementById("scoren").textContent = G.score;
-  document.getElementById("cn").textContent = Object.keys(SAVE.seen).length;
+  document.getElementById("cn").textContent = isW ? Object.keys(SAVE.words).length : Object.keys(SAVE.seen).length;
   const cb = document.getElementById("combo");
-  cb.textContent = G.combo > 1 ? "　连击 ×" + Math.min(8, G.combo) : "";
+  cb.textContent = G.combo > 1 ? "连击 ×" + Math.min(8, G.combo) : "";
   cb.className = G.combo >= 5 ? "big" : "";
   document.getElementById("riseb").firstElementChild.style.width = Math.round(100*G.riseT/G.riseEvery) + "%";
   const sb = document.getElementById("bShuf");
@@ -876,6 +1298,7 @@ pool.addEventListener("pointerdown", ev=>{
   const t = at(x,y); if(!t) return;
   drag = {x, y, sx:ev.clientX, sy:ev.clientY, t};
   t.e.classList.add("sel");
+  highlightAllies(t);
   pool.setPointerCapture(ev.pointerId);
 });
 pool.addEventListener("pointermove", ev=>{
@@ -891,7 +1314,7 @@ pool.addEventListener("pointermove", ev=>{
   drag = null;
   swap(a, b);
 });
-function endDrag(){ if(drag){ drag.t.e.classList.remove("sel"); drag = null; } }
+function endDrag(){ if(drag){ drag.t.e.classList.remove("sel"); drag = null; } clearAllies(); }
 pool.addEventListener("pointerup", endDrag);
 pool.addEventListener("pointercancel", endDrag);
 
@@ -928,29 +1351,50 @@ const veil = document.getElementById("veil"), vbox = document.getElementById("vb
 function show(html){ vbox.innerHTML = html; veil.classList.remove("hide"); }
 
 function title(){
+  const isW = MODE === "word";
   const tot = ALL2.length, got = Object.keys(SAVE.seen).length;
+  const wtot = WORD_LIST.length, wgot = Object.keys(SAVE.words).length;
+  const lvs = isW ? WLEVELS : LEVELS;
   show(
     '<div class="hero">' +
       '<div class="hero-seal">仓</div>' +
       '<h2>仓&#8201;颉</h2>' +
-      '<p class="subline">滑动相邻偏旁 · 拼成真字即消</p>' +
-      '<div class="rule-pill"><b>氵</b> + <b>可</b> → <em>河</em> <span>· 左先右后 / 上先下后 · 消得比涨得快</span></div>' +
-      '<div class="stat-row"><span>字卷 <b>' + got + '</b> / ' + tot + '</span><span>最高 <b>' + SAVE.best + '</b> 分</span><button id="bThemeV" class="iconbtn">主题：' + themeLabel() + '</button></div>' +
+      '<p class="subline">' + (isW ? '拼字留盘 · 成词方消 · 双阶合成' : '滑动相邻偏旁 · 拼成真字即消') + '</p>' +
+      '<div class="mode-seg">' +
+        '<button id="mChar" class="' + (isW ? '' : 'on') + '">拼字消除</button>' +
+        '<button id="mWord" class="' + (isW ? 'on' : '') + '">拼字组词<span class="tag">新</span></button>' +
+      '</div>' +
+      '<div class="rule-pill">' +
+        (isW
+          ? '<b>氵</b>+<b>可</b>→<em>河</em>(留格) · <b>河</b>+<b>海</b>→<em>河海</em> <span>消除</span>'
+          : '<b>氵</b> + <b>可</b> → <em>河</em> <span>· 左先右后 / 上先下后 · 消得比涨得快</span>') +
+      '</div>' +
+      '<div class="stat-row">' +
+        (isW
+          ? '<span>词卷 <b>' + wgot + '</b> / ' + wtot + '</span><span>组词最高 <b>' + SAVE.wbest + '</b></span>'
+          : '<span>字卷 <b>' + got + '</b> / ' + tot + '</span><span>最高 <b>' + SAVE.best + '</b> 分</span>') +
+        '<button id="bThemeV" class="iconbtn">主题：' + themeLabel() + '</button>' +
+      '</div>' +
     '</div>' +
     '<div class="lv-list">' +
-    LEVELS.map((l,i)=>
+    lvs.map((l,i)=>
       '<div class="lv" data-lv="' + i + '"><span class="n">' + l.n + '</span>' +
-      '<span class="d"><i>' + LVSTAT[i].parts + ' 部件 · 可拼 ' + LVSTAT[i].pairs + ' 字</i><br>' + l.d + '</span>' +
+      '<span class="d"><i>' + (isW
+        ? (WLVSTAT[i].parts + ' 部件 · 可组 ' + WLVSTAT[i].words + ' 词')
+        : (LVSTAT[i].parts + ' 部件 · 可拼 ' + LVSTAT[i].pairs + ' 字')) +
+      '</i><br>' + l.d + '</span>' +
       '<span class="arr">›</span></div>'
     ).join("") +
     '</div>' +
     '<div class="v-actions">' +
-      '<button id="bSee" class="mini">翻&#8201;字&#8201;卷</button>' +
+      '<button id="bSee" class="mini">' + (isW ? '翻&#8201;词&#8201;卷' : '翻&#8201;字&#8201;卷') + '</button>' +
       '<a class="v-link" href="https://yangsong0626.github.io/jiezi/">接字斩妖 →</a>' +
     '</div>'
   );
+  document.getElementById("mChar").onclick = ()=>setMode("char");
+  document.getElementById("mWord").onclick = ()=>setMode("word");
   vbox.querySelectorAll(".lv").forEach(e=>e.onclick = ()=>newGame(+e.dataset.lv));
-  document.getElementById("bSee").onclick = scrollView;
+  document.getElementById("bSee").onclick = ()=>scrollView(isW ? "word" : "char");
   document.getElementById("bThemeV").onclick = toggleTheme;
 }
 
@@ -958,65 +1402,113 @@ function gameOver(why){
   if(G.over) return;
   G.over = true; pool.classList.add("over");
   cancelAnimationFrame(raf);
+  const isW = G.mode === "word";
   SAVE.plays++;
-  if(G.score > SAVE.best) SAVE.best = G.score;
+  if(isW){ if(G.score > SAVE.wbest) SAVE.wbest = G.score; }
+  else { if(G.score > SAVE.best) SAVE.best = G.score; }
   save();
   const uniq = [...new Set(G.made)];
+  const wuniq = [...new Set(G.wordsMade)];
+  const bestVal = isW ? SAVE.wbest : SAVE.best;
+  let body = '';
+  if(isW){
+    body = '<p>组词模式本局 <b>' + G.score + '</b> 分，消除 <b>' + G.wordsMade.length + '</b> 个词语（' +
+      wuniq.length + ' 个不重样），共拼出 <b>' + G.made.length + '</b> 字，最长连击 <b>' + G.best + '</b>。' +
+      (G.wnews ? '　<b style="color:var(--red)">' + G.wnews + ' 个新词入卷</b>' : '') +
+      (G.score >= bestVal && G.score > 0 ? '　<b style="color:var(--red)">新高</b>' : '　最好 ' + bestVal) + '</p>' +
+      (wuniq.length ?
+        '<div class="wcells">' + wuniq.map(w=>
+          '<div class="wcx"><b>' + w + '</b><span>' + ((PYMAP[w[0]]||"") + ' ' + (PYMAP[w[1]]||"")).trim() + '</span></div>'
+        ).join("") + '</div>'
+        : '<p>本局尚未拼出完整词语，试试把两枚金玉成字砖滑到一起。</p>');
+  } else {
+    body = '<p>这一局 <b>' + G.score + '</b> 分，拼出 <b>' + G.made.length + '</b> 个字（' +
+      uniq.length + ' 个不重样）。最长连击 <b>' + G.best + '</b>。' +
+      (G.news ? '　<b style="color:var(--red)">' + G.news + ' 个字是头一回拼出来</b>' : '') +
+      (G.score >= bestVal && G.score > 0 ? '　<b style="color:var(--red)">新高</b>' : '　最好 ' + bestVal) + '</p>' +
+      (uniq.length ?
+        '<div class="cells">' + uniq.map(c=>{
+          const o = CHAR_BY_C[c];
+          return '<div class="cx"><span class="z">' + c + '</span>' +
+                 '<span class="y">' + (PYMAP[c]||"") + '</span><br>' +
+                 '<span class="q">' + (o ? o.p.join("→") : "") + '</span></div>';
+        }).join("") + '</div>'
+        : '<p>一个字都没拼出来。</p>');
+  }
   show(
-    '<h2>' + why + '</h2>' +
-    '<p>这一局 <b>' + G.score + '</b> 分，拼出 <b>' + G.made.length + '</b> 个字（' +
-    uniq.length + ' 个不重样）。最长连击 <b>' + G.best + '</b>。' +
-    (G.news ? '　<b style="color:var(--red)">' + G.news + ' 个字是头一回拼出来</b>' : '') +
-    (G.score >= SAVE.best ? '　<b style="color:var(--red)">新高</b>' : '　最好 ' + SAVE.best) + '</p>' +
-    (uniq.length ?
-      '<div class="cells">' + uniq.map(c=>{
-        const o = PAIR[Object.keys(PAIR).find(k=>PAIR[k].c === c)];
-        return '<div class="cx"><span class="z">' + c + '</span>' +
-               '<span class="y">' + (PYMAP[c]||"") + '</span><br>' +
-               '<span class="q">' + (o ? o.p.join("→") : "") + '</span></div>';
-      }).join("") + '</div>'
-      : '<p>一个字都没拼出来。</p>') +
+    '<h2>' + why + '</h2>' + body +
     '<button id="bAgain" class="p">再&#8201;来&#8201;一&#8201;局</button>' +
     '<div class="v-actions">' +
-      '<button id="bSee2" class="mini">翻&#8201;字&#8201;卷</button>' +
+      '<button id="bSee2" class="mini">' + (isW ? '翻&#8201;词&#8201;卷' : '翻&#8201;字&#8201;卷') + '</button>' +
       '<button id="bHome" class="mini">回&#8201;去</button>' +
     '</div>'
   );
   document.getElementById("bAgain").onclick = ()=>newGame(G.lv);
-  document.getElementById("bSee2").onclick = scrollView;
+  document.getElementById("bSee2").onclick = ()=>scrollView(isW ? "word" : "char");
   document.getElementById("bHome").onclick = title;
 }
 
-/* 字卷：拼出来的字留在这儿，按五行分堆，没拼出来的只露部件 */
-function scrollView(){
-  const by = {水:[],火:[],木:[],金:[],土:[],无:[]};
-  ALL2.forEach(o=>by[o.el].push(o));
+/* 字卷 / 词卷双页图鉴 */
+function scrollView(tab){
+  const activeTab = (tab === "word" || tab === "char") ? tab : (G && G.mode === "word" ? "word" : "char");
   const got = Object.keys(SAVE.seen).length;
-  let html = '<h2>字&#8201;卷</h2>' +
-    '<p><b>' + got + '</b> / ' + ALL2.length + ' 字。' +
-    '没拼出来的只露着部件——自己想想是什么字。</p>' +
-    '<button id="bBack" class="p">回&#8201;去</button><div id="scroll">';
-  ["水","火","木","金","土","无"].forEach(e=>{
-    const a = by[e]; if(!a.length) return;
-    const n = a.filter(o=>SAVE.seen[o.c]).length;
-    html += '<div class="grp"><h3>' + (e === "无" ? "其他" : e) + '　' + n + '/' + a.length + '</h3><div class="cells">';
-    a.sort((p,q)=>p.t - q.t);
-    a.forEach(o=>{
-      const has = !!SAVE.seen[o.c];
-      html += '<div class="cx' + (has ? (o.t === 3 ? " r" : "") : " no") + '">' +
-        '<span class="z">' + (has ? o.c : "?") + '</span>' +
-        '<span class="y">' + (has ? (o.py||"") : "") + '</span><br>' +
-        '<span class="q">' + o.p.join("→") + '</span></div>';
+  const wgot = Object.keys(SAVE.words).length;
+  let html = '<h2>' + (activeTab === "word" ? '词&#8201;卷' : '字&#8201;卷') + '</h2>' +
+    '<div class="ctabs">' +
+      '<button id="ctChar" class="' + (activeTab === "char" ? 'on' : '') + '">字卷 · ' + got + '/' + ALL2.length + '</button>' +
+      '<button id="ctWord" class="' + (activeTab === "word" ? 'on' : '') + '">词卷 · ' + wgot + '/' + WORD_LIST.length + '</button>' +
+    '</div>';
+  if(activeTab === "word"){
+    const unlocked = Object.keys(SAVE.words).sort((a,b)=>SAVE.words[b]-SAVE.words[a]);
+    const lvIdx = G && G.mode === "word" ? G.lv : 0;
+    const lvWords = WPOOLS[lvIdx].words;
+    const lvGot = lvWords.filter(w=>SAVE.words[w]).length;
+    html += '<p>已收录 <b>' + wgot + '</b> / ' + WORD_LIST.length + ' 词。当前「' + WLEVELS[lvIdx].n + '」词池进度 <b>' + lvGot + '/' + lvWords.length + '</b>。</p>' +
+      '<button id="bBack" class="p">回&#8201;去</button><div id="scroll">';
+    if(unlocked.length){
+      html += '<div class="grp"><h3>已拼出的词语　' + unlocked.length + '</h3><div class="wcells">';
+      unlocked.forEach(w=>{
+        const py = ((PYMAP[w[0]]||"") + ' ' + (PYMAP[w[1]]||"")).trim();
+        html += '<div class="wcx"><b>' + w + '</b><span>' + py + '</span></div>';
+      });
+      html += '</div></div>';
+    }
+    html += '<div class="grp"><h3>' + WLEVELS[lvIdx].n + ' 可组词语　' + lvGot + '/' + lvWords.length + '</h3><div class="wcells">';
+    lvWords.forEach(w=>{
+      const has = !!SAVE.words[w];
+      const py = ((PYMAP[w[0]]||"") + ' ' + (PYMAP[w[1]]||"")).trim();
+      html += '<div class="wcx' + (has ? '' : ' no') + '"><b>' + (has ? w : (w[0] + '？')) + '</b><span>' + (has ? py : '未解锁') + '</span></div>';
     });
-    html += '</div></div>';
-  });
-  html += '</div>';
+    html += '</div></div></div>';
+  } else {
+    const by = {水:[],火:[],木:[],金:[],土:[],无:[]};
+    ALL2.forEach(o=>by[o.el].push(o));
+    html += '<p><b>' + got + '</b> / ' + ALL2.length + ' 字。没拼出来的只露着部件——自己想想是什么字。</p>' +
+      '<button id="bBack" class="p">回&#8201;去</button><div id="scroll">';
+    ["水","火","木","金","土","无"].forEach(e=>{
+      const a = by[e]; if(!a.length) return;
+      const n = a.filter(o=>SAVE.seen[o.c]).length;
+      html += '<div class="grp"><h3>' + (e === "无" ? "其他" : e) + '　' + n + '/' + a.length + '</h3><div class="cells">';
+      a.sort((p,q)=>p.t - q.t);
+      a.forEach(o=>{
+        const has = !!SAVE.seen[o.c];
+        html += '<div class="cx' + (has ? (o.t === 3 ? " r" : "") : " no") + '">' +
+          '<span class="z">' + (has ? o.c : "?") + '</span>' +
+          '<span class="y">' + (has ? (o.py||"") : "") + '</span><br>' +
+          '<span class="q">' + o.p.join("→") + '</span></div>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div>';
+  }
   show(html);
+  document.getElementById("ctChar").onclick = ()=>scrollView("char");
+  document.getElementById("ctWord").onclick = ()=>scrollView("word");
   document.getElementById("bBack").onclick = ()=>{ if(G && !G.over) veil.classList.add("hide"); else title(); };
 }
 
 document.getElementById("bShuf").onclick = shuffle;
-document.getElementById("bScroll").onclick = scrollView;
+document.getElementById("bScroll").onclick = ()=>scrollView();
 document.getElementById("bQuit").onclick = ()=>{ if(G && !G.over) gameOver("收摊"); else title(); };
 document.getElementById("bTheme").onclick = toggleTheme;
 
