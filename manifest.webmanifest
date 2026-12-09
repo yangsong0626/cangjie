@@ -1,0 +1,20 @@
+{
+  "name": "仓颉 · 活字消消乐",
+  "short_name": "仓颉",
+  "description": "一盘活字。偏旁从底下顶上来，划一下换位置，两枚挨在一起正好拼成真字就消掉。",
+  "lang": "zh-Hans",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "cangjie-match",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#efe6d4",
+  "theme_color": "#efe6d4",
+  "categories": ["games", "education", "puzzle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
