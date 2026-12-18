@@ -422,6 +422,13 @@ CHAR_S.split(" ").forEach(t=>{
 ALL2.forEach((o, i)=>{ o.r = i; o.fw = 1 / (1 + i / 110); });
 const COMPS = [...new Set(ALL2.flatMap(o=>o.p))];
 
+/* 学中文的人最先认得的偏旁。两个池子原来都只按「产出的字 / 词有多常用」挑部件，
+   于是常见偏旁一直排在后面：实测经典模式前两关 0% 见不到宝盖头，组词模式
+   五关一个都没有，连 女 马 虫 王 都没进过池子。给它们的增益乘 1.5。
+   第一关的池子只有 22 / 24 个、是刻意做小的，所以门槛以内不加权，蒙学原样不动。 */
+const COMMON = new Set(Array.from("宀艹辶纟忄竹米石疒衤礻犭饣贝车页风雨耳足舌言火心手扌氵口木土日亻女钅马虫目王"));
+const COMMON_BOOST = 1.5;
+
 /* ---------- 难度：两个旋钮 ----------
    R = 这一关认前多少个高频字；size = 部件池多大。
    池子越大，随手两块凑成字的概率越低；R 越大，夹进来的生字越多。 */
@@ -472,6 +479,7 @@ function buildPool(L){
         const other = o.p[0] === c ? o.p[1] : o.p[0];
         if(other === c || pool.has(other)) g += o.fw;
       }
+      if(COMMON.has(c) && pool.size >= LEVELS[0].size) g *= COMMON_BOOST;
       if(g > bg){ bg = g; best = c; }
     }
     /* 谁都接不上了就按单产量续一个，免得池子凑不满 */
@@ -556,7 +564,8 @@ const WPOOLS = (()=>{
           if((curC.has(w[0]) || addSet.has(w[0])) && (curC.has(w[1]) || addSet.has(w[1]))) newW.add(wi);
         }
       }
-      const g = newW.size * 15 + added.length;
+      let g = newW.size * 15 + added.length;
+      if(COMMON.has(r) && order.length >= WLEVELS[0].size) g *= COMMON_BOOST;
       if(g > bestG){ bestG = g; bestR = r; bestAdd = addSet; }
     }
     if(!bestR) break;
