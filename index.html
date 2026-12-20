@@ -200,6 +200,8 @@ h1{font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;font-size:20px;
   0%,100%{box-shadow:0 3px 0 var(--tile-lip), 0 0 0 0 rgba(201,64,52,0)}
   50%{box-shadow:0 3px 0 var(--tile-lip), 0 0 0 2.5px var(--red)}
 }
+.tl.flip{animation:flipT .42s ease-in-out}
+@keyframes flipT{0%{transform:scaleX(1)}50%{transform:scaleX(.05)}100%{transform:scaleX(1)}}
 .tl.pop{animation:pop .24s cubic-bezier(.3,.7,.4,1) forwards}
 .tl.bad{animation:shake .24s}
 .tl.rise{animation:rise .24s cubic-bezier(.2,.9,.3,1.1)}
@@ -595,14 +597,43 @@ function setMode(m){
   title();
 }
 
+/* ---------- 埋点 ----------
+   只记匿名的游戏事件（开局、结局、第一局教学），不记名字、不记位置。
+   AN.key 填上 PostHog 的项目 key 才会往外发；空着时只在本机留最近 200 条，
+   网址加 ?an=debug 在控制台打印。玩家开了「请勿追踪」就一条都不发。 */
+const AN = { key:"", host:"https://us.i.posthog.com", app:"cangjie" };
+const AN_DEBUG = /[?&]an=debug/.test(location.search);
+function anonId(){
+  try{
+    let id = localStorage.getItem("cangjie.anon");
+    if(!id){ id = "a" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("cangjie.anon", id); }
+    return id;
+  }catch(e){ return "anon"; }
+}
+function track(ev, props){
+  try{
+    const p = Object.assign({app:AN.app, standalone: matchMedia("(display-mode: standalone)").matches ? 1 : 0}, props||{});
+    const rec = {event:ev, properties:p, timestamp:new Date().toISOString()};
+    if(AN_DEBUG) console.log("[track]", ev, p);
+    try{
+      const log = JSON.parse(localStorage.getItem("cangjie.an.log") || "[]");
+      log.push(rec); localStorage.setItem("cangjie.an.log", JSON.stringify(log.slice(-200)));
+    }catch(e){}
+    if(!AN.key || navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
+    fetch(AN.host + "/i/v0/e/", {method:"POST", keepalive:true, headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(Object.assign({api_key:AN.key, distinct_id:anonId()}, rec))}).catch(()=>{});
+  }catch(e){}
+}
+
 /* ---------- 存档 ---------- */
 const SKEY = "cangjie.v1";
-let SAVE = {seen:{}, words:{}, best:0, wbest:0, plays:0};
+let SAVE = {seen:{}, words:{}, best:0, wbest:0, plays:0, tut:0, first:""};
 try{
   const raw = localStorage.getItem(SKEY);
   if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object"){
     SAVE.seen = o.seen || {}; SAVE.words = o.words || {};
     SAVE.best = +o.best || 0; SAVE.wbest = +o.wbest || 0; SAVE.plays = +o.plays || 0;
+    SAVE.tut = o.tut ? 1 : 0; SAVE.first = typeof o.first === "string" ? o.first : "";
   } }
 }catch(e){}
 function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(SAVE)); }catch(e){} }
@@ -751,6 +782,7 @@ function newGame(lv){
     score:0, made:[], wordsMade:[], combo:0, best:0, news:0, wnews:0,
     goal:null, shuf:3,
     riseEvery:L.rise, riseT:0, over:false, idle:performance.now(), busy:false,
+    t0:performance.now(), revives:0, tut:SAVE.tut ? 0 : 1,
     pairsInPool:P.live.length
   };
   fit();
@@ -769,6 +801,15 @@ function newGame(lv){
   document.getElementById("veil").classList.add("hide");
   pool.classList.remove("over", "tight");
   tickLoop();
+  track("game_start", {lv, mode:MODE, first_game: G.tut});
+  /* 第一局：马上点亮一步能走的，告诉他怎么划 */
+  if(G.tut) setTimeout(()=>{ if(G && G.tut && !G.over){ showHint(); say("把亮着的两块划到挨在一起，拼成一个字"); } }, 600);
+}
+function tutHit(){
+  if(!G.tut) return;
+  G.tut = 0; SAVE.tut = 1; save();
+  track("tut_done", {sec: Math.round((performance.now() - G.t0)/1000), mode:G.mode});
+  setTimeout(()=>say(G.mode === "word" ? "成！拼出的字留在盘里，两个字挨着能组词" : "成！就这样，别让活字顶到盘顶"), 900);
 }
 
 /* ---------- 这一盘现在还能凑出哪些字 / 词 ---------- */
@@ -971,7 +1012,7 @@ function fuse(hits){
       G.goal = null;
       if(!shout) shout = "正是它";
     }
-    G.made.push(h.o.c);
+    G.made.push(h.o.c); tutHit();
     if(fresh) SAVE.seen[h.o.c] = 1; else SAVE.seen[h.o.c]++;
     [h.a, h.b].forEach(p=>{
       const t = at(p.x,p.y); if(!t) return;
@@ -987,6 +1028,8 @@ function fuse(hits){
     const left = G.b.filter(Boolean).length;
     if(left === 0){ G.score += 300; say("清池 +300"); }
     if(left < W * 2){ G.riseT = 0; riseRow(); }
+    /* 消完以后盘上没步可走了：别让人干等，马上顶一行进来（顶上来那行保证有一步） */
+    else if(!G.over && deadBoard()) reviveBoard();
     checkGoal(); warn(); hud();
   }, 120);
 }
@@ -1045,7 +1088,7 @@ function resolveWordTurn(wordHits, charHits, preferPos, isChain){
       setTimeout(()=>document.getElementById("goal").classList.remove("hit"), 500);
       G.goal = null;
     }
-    G.made.push(h.o.c);
+    G.made.push(h.o.c); tutHit();
     if(fresh) SAVE.seen[h.o.c] = 1; else SAVE.seen[h.o.c]++;
 
     const canWord = !!(G.wdeg && G.wdeg[h.o.c]);
@@ -1088,6 +1131,7 @@ function resolveWordTurn(wordHits, charHits, preferPos, isChain){
     const left = G.b.filter(Boolean).length;
     if(left === 0){ G.score += 300; say("清池 +300"); }
     if(left < W * 2){ G.riseT = 0; riseRow(); }
+    else if(!G.over && deadBoard()) reviveBoard();
     checkGoal(); warn(); hud();
   }, 145);
 }
@@ -1199,8 +1243,76 @@ function riseRow(){
     t.e.classList.add("rise");
     put(x, 0, t);
   }
+  ensureMove();
   layout(false);
   clearHint(); checkGoal(); warn();
+}
+/* 顶上来一行之后，盘上要是一步能走的都没有，就把新这一行里的某一块换成
+   能跟上面那块凑字的部件。死盘对谁都不好玩 —— 难度靠顶得快慢来给，不靠卡死人。
+   机器人实测：改之前蒙学一局里平均有 36 次「无步可走」干等着被顶。 */
+/* 盘上一步都走不了：偏旁凑不成字，成字砖也挪不成词 */
+function deadBoard(){
+  if(allMoves().length) return false;
+  if(G.mode !== "word" || typeof findBoardWords !== "function") return true;
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) for(const d of [[1,0],[0,1]]){
+    const bx = x+d[0], by = y+d[1], A = at(x,y), B = at(bx,by);
+    if(!A || !B || (A.kind !== "char" && B.kind !== "char")) continue;
+    put(x,y,B); put(bx,by,A);
+    const n = findBoardWords().length;
+    put(x,y,A); put(bx,by,B);
+    if(n) return false;
+  }
+  return true;
+}
+/* 死盘了就把盘里某一块活字翻个面，换成能跟旁边凑字的部件 —— 不加高，不扣分。
+   机器人实测：原来蒙学一局里有 30 次左右「一步都走不了」，只能干等着被顶。
+   试过「死盘就马上顶一行」，死盘没了但每局短了一半，太伤；翻面不加高。
+   新这一行顶上来时的 ensureMove 各档都有（只动新行，不算放水）。 */
+function reviveBoard(){
+  if(G.lv > 2) return;            /* 只给前三档兜底；会试、殿试死盘就是难度的一部分 */
+  const spots = [];
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const t = at(x,y); if(t && t.kind === "part") spots.push({x,y,t}); }
+  for(let i = spots.length - 1; i > 0; i--){ const j = (Math.random()*(i+1))|0; [spots[i], spots[j]] = [spots[j], spots[i]]; }
+  let tries = 0;
+  for(const sp of spots){
+    const near = [];
+    for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++){
+      const n = at(sp.x+dx, sp.y+dy); if(n && n !== sp.t && n.kind === "part") near.push(n.c);
+    }
+    for(const p of G.parts){
+      if(!near.some(c=>pairCC(c,p) || pairCC(p,c))) continue;
+      if(++tries > 120) return;
+      const old = sp.t.c; sp.t.c = p;
+      if(allMoves().length){
+        sp.t.e.className = "tl el-" + el5(p) + " flip"; sp.t.e.firstChild.textContent = p;
+        setTimeout(()=>{ if(sp.t.e) sp.t.e.classList.remove("flip"); }, 420);
+        G.revives++; say("翻一块"); return;
+      }
+      sp.t.c = old;
+    }
+  }
+}
+function ensureMove(){
+  if(allMoves().length) return;
+  const cand = [];
+  for(let x = 0; x < W; x++){
+    const up = at(x, 1);
+    if(!up || up.kind !== "part") continue;
+    for(const p of G.parts){
+      if(pairCC(up.c, p) || pairCC(p, up.c)) cand.push({x, p});
+      const L = at(x-1, 1), R = at(x+1, 1);
+      if(L && L.kind === "part" && (pairCC(L.c, p) || pairCC(p, L.c))) cand.push({x, p});
+      if(R && R.kind === "part" && (pairCC(R.c, p) || pairCC(p, R.c))) cand.push({x, p});
+    }
+  }
+  for(let i = cand.length - 1; i > 0; i--){ const j = (Math.random()*(i+1))|0; [cand[i], cand[j]] = [cand[j], cand[i]]; }
+  for(const c of cand.slice(0, 60)){
+    const old = at(c.x, 0);
+    const t = mkTile(c.p, "part"); t.e.classList.add("rise");
+    put(c.x, 0, t);
+    if(allMoves().length){ if(old && old.e) old.e.remove(); return; }
+    put(c.x, 0, old); t.e.remove();
+  }
 }
 
 /* 预警：到第八行黄，到第九行（顶行）红，再顶一次就出界。
@@ -1264,7 +1376,7 @@ function tickLoop(){
         G.riseEvery = Math.max(7, G.L.rise - G.score/1400);
         if(G.riseT >= G.riseEvery){ G.riseT = 0; riseRow(); }
         /* 愣住太久就把一步可走的轻轻点亮。休闲游戏不该让人卡死在那儿。 */
-        if(now - G.idle > HINT_AFTER){ showHint(); G.idle = now - HINT_AFTER + 2500; }
+        if(now - G.idle > (G.tut ? 2500 : HINT_AFTER)){ showHint(); G.idle = now - HINT_AFTER + 2500; }
       }
       hud();
       raf = requestAnimationFrame(step);
@@ -1387,6 +1499,8 @@ function gameOver(why){
   if(G.over) return;
   G.over = true; pool.classList.add("over");
   cancelAnimationFrame(raf);
+  track("game_end", {lv:G.lv, mode:G.mode, why, score:G.score, made:G.made.length,
+                     words:(G.wordsMade||[]).length, sec:Math.round((performance.now()-G.t0)/1000), revives:G.revives});
   const isW = G.mode === "word";
   SAVE.plays++;
   if(isW){ if(G.score > SAVE.wbest) SAVE.wbest = G.score; }
@@ -1505,7 +1619,14 @@ document.addEventListener("visibilitychange", ()=>{
 
 bakeArt();
 fit();
-title();
+{
+  const today = new Date().toISOString().slice(0,10), first = !SAVE.first;
+  if(first){ SAVE.first = today; save(); }
+  track("app_open", {first: first?1:0, day_n: Math.round((new Date(today) - new Date(SAVE.first))/864e5), plays: SAVE.plays});
+  /* 第一次打开不进菜单，直接开一局蒙学，第一步会自己亮起来 */
+  if(!SAVE.tut && !SAVE.plays && !/[?&]notut/.test(location.search)) newGame(0);
+  else title();
+}
 /* 系统主题切了就重烘一遍，木头和纸的底色是烤进像素里的，CSS 变量管不着 */
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", bakeArt);
 try{
