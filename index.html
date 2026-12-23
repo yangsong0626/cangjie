@@ -422,75 +422,45 @@ CHAR_S.split(" ").forEach(t=>{
 ALL2.forEach((o, i)=>{ o.r = i; o.fw = 1 / (1 + i / 110); });
 const COMPS = [...new Set(ALL2.flatMap(o=>o.p))];
 
-/* ---------- 难度：两个旋钮 ----------
-   R = 这一关认前多少个高频字；size = 部件池多大。
-   池子越大，随手两块凑成字的概率越低；R 越大，夹进来的生字越多。 */
+/* ---------- 难度：全库开放，只调偏旁出现概率与升行节奏 ----------
+   每个难度都能拼全库全部汉字（ALL2）与全部词语（WORD_LIST）。
+   区别仅在于偏旁的抽样权重曲线：
+   - pow 越大，概率越集中在高频常用偏旁；
+   - tail 越大，冷门/生僻偏旁的保底权重越高；
+   - rise 控制底部全列升行间隔（秒）。 */
 const LEVELS = [
-  {n:"蒙学", size:22,  R:620,  rise:18, d:"只有最常用的那批字，一眼就认得"},
-  {n:"童试", size:30,  R:900,  rise:16, d:"字多了一倍，还都是天天见的"},
-  {n:"乡试", size:48,  R:1139, rise:14, d:"开始夹生字，池子也宽了"},
-  {n:"会试", size:78,  R:1139, rise:12, d:"生僻字算数，能凑的组合稀疏了"},
-  {n:"殿试", size:100, R:1139, rise:10, d:"部件池开到最大。看你认得多少"},
+  {n:"蒙学", pow:2.8,  tail:0.005, rise:18, d:"全库可拼，高频常用偏旁概率最高，节奏舒缓"},
+  {n:"童试", pow:2.0,  tail:0.015, rise:16, d:"全库可拼，常用偏旁为主，中频偏旁增多"},
+  {n:"乡试", pow:1.3,  tail:0.045, rise:14, d:"全库可拼，中高频均衡，冷门偏旁开始穿插"},
+  {n:"会试", pow:0.75, tail:0.12,  rise:12, d:"全库可拼，权重趋平，生僻偏旁高频登场"},
+  {n:"殿试", pow:0.30, tail:0.30,  rise:10, d:"全库可拼，全偏旁近均匀出现，极考验识字面"},
 ];
 
-/* 怎么挑这一关的部件池：
-   先划定这一关认哪些字（名次 < R），再贪心地往池子里加部件 ——
-   每次加「能让池内可成字的频率权重之和涨得最多」的那一个。
-   常用字要凑得出来，就得把它的两个部件一起请进来，贪心正好做这件事；
-   而一个只配得出生字的部件，无论它产量多高，都排在后面。
-   池子越大，随手两块凑成字的概率越低，难度就是这么来的。
-   R 是「这一关认前多少个高频字」，size 是部件池大小 —— 两个旋钮一起定难度。
-   实测（有序对密度 / 池内可成字数 / 其中通用规范汉字表一级字占比）：
-            新表                     旧表（派生自 GPL 拆字数据，同一把尺子）
-     蒙学  12.0%   58 字 100%       10.3%   50 字 100%
-     童试  11.0%   99 字 100%       10.7%   96 字 100%
-     乡试   9.7%  224 字  89%        9.4%  150 字  99%
-     会试   7.2%  437 字  84%       10.2%  342 字  78%
-     殿试   5.7%  566 字  83%        5.6%  579 字  73%
-   真正变了的是能拼出来的常用字数量 —— 在最常用的 N 个汉字里拼得出几个：
-   前 100 名 15→40，前 200 名 35→91，前 500 名 78→233，
-   前 1000 名 155→423，全部 3500 个一级字 420→936。
-   旧表能拼、新表拼不出的常用字：一个都没有。
-   「是 这 他 到 说 地 看 还 都 起 没 过 想 她 很 给 经 眼 最 法 路 因 住 的」
-   这些天天见的字，旧表一个都拼不出来。 */
+const ALL_OK = {};
+ALL2.forEach(o=>{ ALL_OK[o.p[0] + o.p[1]] = o; });
+const PART_FW = {};
+ALL2.forEach(o=>{
+  PART_FW[o.p[0]] = (PART_FW[o.p[0]] || 0) + o.fw;
+  PART_FW[o.p[1]] = (PART_FW[o.p[1]] || 0) + o.fw;
+});
+const ALL_PARTS = Object.keys(PART_FW).sort((a,b)=>PART_FW[b] - PART_FW[a]);
+const TOP30_PARTS = new Set(ALL_PARTS.slice(0, 30));
+const MAX_PART_FW = ALL_PARTS.length ? PART_FW[ALL_PARTS[0]] : 1;
+
 function buildPool(L){
-  const set = ALL2.filter(o=>o.r < L.R);
-  const byc = {}; COMPS.forEach(c=>{ byc[c] = []; });
-  set.forEach(o=>{ byc[o.p[0]].push(o); if(o.p[1] !== o.p[0]) byc[o.p[1]].push(o); });
-  const solo = {};                       /* 这个部件全部对子的权重和，用来破局和兜底 */
-  COMPS.forEach(c=>{ solo[c] = byc[c].reduce((a,o)=>a + o.fw, 0); });
-  const rest = COMPS.filter(c=>solo[c] > 0).sort((a,b)=>solo[b] - solo[a]);
-  const pool = new Set();
-  const size = Math.min(L.size, rest.length);
-  if(rest.length) pool.add(rest[0]);     /* 种子：单看产出最常用字的那一个 */
-  while(pool.size < size){
-    let best = null, bg = 0;
-    for(const c of rest){
-      if(pool.has(c)) continue;
-      let g = 0;
-      for(const o of byc[c]){
-        const other = o.p[0] === c ? o.p[1] : o.p[0];
-        if(other === c || pool.has(other)) g += o.fw;
-      }
-      if(g > bg){ bg = g; best = c; }
-    }
-    /* 谁都接不上了就按单产量续一个，免得池子凑不满 */
-    if(!best) best = rest.find(c=>!pool.has(c));
-    if(!best) break;
-    pool.add(best);
-  }
-  const live = set.filter(o=>o.p.every(x=>pool.has(x)));
-  const ok = {};                          /* 这一关认的有序对，取代原先按 tier 过滤 */
-  live.forEach(o=>{ ok[o.p[0] + o.p[1]] = o; });
-  const w = {};
-  live.forEach(o=>o.p.forEach(x=>{ w[x] = (w[x] || 0) + 1; }));
-  const parts = [...pool].filter(x=>w[x] > 0);
-  return {parts, wts:parts.map(x=>w[x]), ok, live};
+  const wts = ALL_PARTS.map(x=>{
+    const norm = PART_FW[x] / MAX_PART_FW;
+    return Math.pow(norm, L.pow) + L.tail;
+  });
+  const total = wts.reduce((a,b)=>a + b, 0);
+  const topSum = ALL_PARTS.reduce((a,x,i)=>a + (TOP30_PARTS.has(x) ? wts[i] : 0), 0);
+  const commonPct = Math.round(topSum / total * 100);
+  return {parts:ALL_PARTS, wts, ok:ALL_OK, live:ALL2, commonPct};
 }
 const POOLS = LEVELS.map(buildPool);
-const LVSTAT = POOLS.map(p=>({parts:p.parts.length, pairs:p.live.length}));
+const LVSTAT = POOLS.map(p=>({parts:p.parts.length, pairs:p.live.length, commonPct:p.commonPct}));
 
-/* ---------- 组词模式索引与高连通词池 ---------- */
+/* ---------- 组词模式索引（全库 3,744 词开放，难度仅调偏旁概率） ---------- */
 const CHAR_BY_C = {};
 ALL2.forEach(o=>{ if(!CHAR_BY_C[o.c]) CHAR_BY_C[o.c] = o; });
 const WORD_LIST = [];
@@ -507,85 +477,42 @@ for(let i = 0; i + 1 < WORD_S.length; i += 2){
 }
 
 const WLEVELS = [
-  {n:"蒙学", size:24, rise:22, d:"常用词密集，拼字后顺手连成日常词"},
-  {n:"童试", size:32, rise:20, d:"百余常见双字词，留盘组词节奏舒适"},
-  {n:"乡试", size:48, rise:18, d:"两百六十余词，考验留字布局眼光"},
-  {n:"会试", size:78, rise:16, d:"七百余词广域联结，连消收益极高"},
-  {n:"殿试", size:100, rise:14, d:"千词大池全开，词海无涯凭真功"},
+  {n:"蒙学", pow:2.6,  tail:0.006, rise:22, d:"全词库开放，高频成词偏旁密集，顺手连成日常词"},
+  {n:"童试", pow:1.9,  tail:0.018, rise:20, d:"全词库开放，常用成词偏旁为主，留盘组词舒适"},
+  {n:"乡试", pow:1.25, tail:0.05,  rise:18, d:"全词库开放，中高频偏旁均衡，考验留字布局"},
+  {n:"会试", pow:0.70, tail:0.14,  rise:16, d:"全词库开放，冷门偏旁显著增加，广域联结组词"},
+  {n:"殿试", pow:0.30, tail:0.32,  rise:14, d:"全词库开放，全偏旁近均匀出现，词海无涯凭真功"},
 ];
 const WPOOLS = (()=>{
-  const radToChars = {};
+  const words = WORD_LIST.filter(w=>CHAR_BY_C[w[0]] && CHAR_BY_C[w[1]]);
+  const wdeg = {}, partners = {};
+  words.forEach(w=>{
+    wdeg[w[0]] = (wdeg[w[0]]||0) + 1;
+    wdeg[w[1]] = (wdeg[w[1]]||0) + 1;
+    (partners[w[0]] || (partners[w[0]] = new Set())).add(w[1]);
+    (partners[w[1]] || (partners[w[1]] = new Set())).add(w[0]);
+  });
+  const wPartSc = {};
   ALL2.forEach(o=>{
-    (radToChars[o.p[0]] || (radToChars[o.p[0]] = [])).push([o.c, o.p[1]]);
-    if(o.p[1] !== o.p[0]) (radToChars[o.p[1]] || (radToChars[o.p[1]] = [])).push([o.c, o.p[0]]);
+    const sc = o.fw * (1 + (wdeg[o.c] || 0) * 0.45);
+    wPartSc[o.p[0]] = (wPartSc[o.p[0]] || 0) + sc;
+    wPartSc[o.p[1]] = (wPartSc[o.p[1]] || 0) + sc;
   });
-  const charToWi = {};
-  WORD_LIST.forEach((w, i)=>{
-    (charToWi[w[0]] || (charToWi[w[0]] = [])).push(i);
-    if(w[1] !== w[0]) (charToWi[w[1]] || (charToWi[w[1]] = [])).push(i);
-  });
-  const wdegAll = {};
-  WORD_LIST.forEach(w=>{ wdegAll[w[0]] = (wdegAll[w[0]]||0)+1; wdegAll[w[1]] = (wdegAll[w[1]]||0)+1; });
-  const topC = Object.keys(wdegAll).sort((a,b)=>wdegAll[b]-wdegAll[a]).slice(0, 35);
-  const radSc = {};
-  topC.forEach(c=>{
-    const o = CHAR_BY_C[c]; if(!o) return;
-    radSc[o.p[0]] = (radSc[o.p[0]]||0) + wdegAll[c];
-    radSc[o.p[1]] = (radSc[o.p[1]]||0) + wdegAll[c];
-  });
-  const order = Object.keys(radSc).sort((a,b)=>radSc[b]-radSc[a]).slice(0, 4);
-  const pset = new Set(order);
-  const curC = new Set();
-  ALL2.forEach(o=>{ if(pset.has(o.p[0]) && pset.has(o.p[1])) curC.add(o.c); });
-  const allR = Object.keys(radToChars);
-  while(order.length < 100){
-    let bestR = null, bestG = -1, bestAdd = null;
-    for(const r of allR){
-      if(pset.has(r)) continue;
-      const added = [];
-      for(const [c, other] of radToChars[r]){
-        if(!curC.has(c) && (pset.has(other) || other === r)) added.push(c);
-      }
-      if(!added.length) continue;
-      const addSet = new Set(added);
-      const newW = new Set();
-      for(const c of added){
-        const list = charToWi[c]; if(!list) continue;
-        for(const wi of list){
-          const w = WORD_LIST[wi];
-          if((curC.has(w[0]) || addSet.has(w[0])) && (curC.has(w[1]) || addSet.has(w[1]))) newW.add(wi);
-        }
-      }
-      const g = newW.size * 15 + added.length;
-      if(g > bestG){ bestG = g; bestR = r; bestAdd = addSet; }
-    }
-    if(!bestR) break;
-    order.push(bestR); pset.add(bestR);
-    bestAdd.forEach(c=>curC.add(c));
-  }
+  const wParts = Object.keys(wPartSc).sort((a,b)=>wPartSc[b] - wPartSc[a]);
+  const top30W = new Set(wParts.slice(0, 30));
+  const maxWSc = wParts.length ? wPartSc[wParts[0]] : 1;
   return WLEVELS.map(L=>{
-    const rs = new Set(order.slice(0, L.size));
-    const live = ALL2.filter(o=>rs.has(o.p[0]) && rs.has(o.p[1]));
-    const ok = {}, byChar = {};
-    live.forEach(o=>{ ok[o.p[0] + o.p[1]] = o; if(!byChar[o.c]) byChar[o.c] = o; });
-    const words = WORD_LIST.filter(w=>byChar[w[0]] && byChar[w[1]]);
-    const wdeg = {}, partners = {};
-    words.forEach(w=>{
-      wdeg[w[0]] = (wdeg[w[0]]||0) + 1;
-      wdeg[w[1]] = (wdeg[w[1]]||0) + 1;
-      (partners[w[0]] || (partners[w[0]] = new Set())).add(w[1]);
-      (partners[w[1]] || (partners[w[1]] = new Set())).add(w[0]);
+    const wts = wParts.map(x=>{
+      const norm = wPartSc[x] / maxWSc;
+      return Math.pow(norm, L.pow) + L.tail;
     });
-    const w = {};
-    live.forEach(o=>{
-      const mul = wdeg[o.c] ? 3 : 1;
-      o.p.forEach(x=>{ w[x] = (w[x]||0) + mul; });
-    });
-    const parts = [...rs].filter(x=>w[x] > 0);
-    return {parts, wts:parts.map(x=>w[x]), ok, live, byChar, words, wdeg, partners};
+    const total = wts.reduce((a,b)=>a + b, 0);
+    const topSum = wParts.reduce((a,x,i)=>a + (top30W.has(x) ? wts[i] : 0), 0);
+    const commonPct = Math.round(topSum / total * 100);
+    return {parts:wParts, wts, ok:ALL_OK, live:ALL2, byChar:CHAR_BY_C, words, wdeg, partners, commonPct};
   });
 })();
-const WLVSTAT = WPOOLS.map(p=>({parts:p.parts.length, pairs:p.live.length, words:p.words.length}));
+const WLVSTAT = WPOOLS.map(p=>({parts:p.parts.length, pairs:p.live.length, words:p.words.length, commonPct:p.commonPct}));
 
 let MODE = "word";
 try{ const m = localStorage.getItem("cangjie.mode"); if(m === "char" || m === "word") MODE = m; }catch(e){}
@@ -758,8 +685,8 @@ function newGame(lv){
   layout(true);
   newGoal();
   document.getElementById("lvtag").textContent = isW
-    ? ("组词 · " + L.n)
-    : (L.n + " · " + G.pairsInPool + "字");
+    ? ("组词 · " + L.n + " · 常用" + P.commonPct + "%")
+    : (L.n + " · 常用" + P.commonPct + "%");
   document.getElementById("munit").textContent = isW ? "词" : "字";
   document.getElementById("clab").textContent = isW ? "词卷" : "字卷";
   document.getElementById("bScroll").textContent = isW ? "词\u2009卷" : "字\u2009卷";
@@ -1365,8 +1292,8 @@ function title(){
     lvs.map((l,i)=>
       '<div class="lv" data-lv="' + i + '"><span class="n">' + l.n + '</span>' +
       '<span class="d"><i>' + (isW
-        ? (WLVSTAT[i].parts + ' 部件 · 可组 ' + WLVSTAT[i].words + ' 词')
-        : (LVSTAT[i].parts + ' 部件 · 可拼 ' + LVSTAT[i].pairs + ' 字')) +
+        ? ('全库 ' + WLVSTAT[i].words + ' 词 · 常用偏旁 ' + WLVSTAT[i].commonPct + '%')
+        : ('全库 ' + LVSTAT[i].pairs + ' 字 · 常用偏旁 ' + LVSTAT[i].commonPct + '%')) +
       '</i><br>' + l.d + '</span>' +
       '<span class="arr">›</span></div>'
     ).join("") +

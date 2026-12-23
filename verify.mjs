@@ -17,6 +17,25 @@ const mainScript = scripts.join('\n');
 assert.ok(/function\s+riseRow\s*\(\)/.test(mainScript), 'riseRow must exist');
 assert.ok(/for\s*\(\s*(?:let|var)\s+\w+\s*=\s*0;\s*\w+\s*<\s*W;\s*\w+\+\+\s*\)/.test(mainScript), 'riseRow must iterate all W columns');
 
+// Behavioral check: evaluate pool construction to confirm all 5 difficulties share the full lexicon
+// and differ strictly by radical sampling probability distribution.
+const poolSliceEnd = mainScript.indexOf('let MODE = "word";');
+assert.ok(poolSliceEnd > 0, 'Expected pool definition block');
+const evalFn = new Function(mainScript.slice(0, poolSliceEnd) + '\nreturn { ALL2, WORD_LIST, LVSTAT, WLVSTAT };');
+const { ALL2, WORD_LIST, LVSTAT, WLVSTAT } = evalFn();
+
+assert.equal(LVSTAT.length, 5, 'Should have 5 char difficulties');
+assert.equal(WLVSTAT.length, 5, 'Should have 5 word difficulties');
+for (let i = 0; i < 5; i += 1) {
+  assert.equal(LVSTAT[i].pairs, ALL2.length, `Difficulty ${i} must allow all ${ALL2.length} characters`);
+  assert.equal(WLVSTAT[i].pairs, ALL2.length, `Word difficulty ${i} must allow all ${ALL2.length} characters`);
+  assert.equal(WLVSTAT[i].words, WORD_LIST.length, `Word difficulty ${i} must allow all ${WORD_LIST.length} words`);
+  if (i > 0) {
+    assert.ok(LVSTAT[i].commonPct < LVSTAT[i - 1].commonPct, 'Char mode common radical probability must strictly decrease with difficulty');
+    assert.ok(WLVSTAT[i].commonPct < WLVSTAT[i - 1].commonPct, 'Word mode common radical probability must strictly decrease with difficulty');
+  }
+}
+
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const coreMatch = sw.match(/const CORE = \[([\s\S]*?)\];/);
 assert.ok(coreMatch, 'sw.js must define CORE');
@@ -31,4 +50,8 @@ for (const ic of manifest.icons || []) {
   assert.ok(fs.existsSync(path.join(root, ic.src)), `Missing manifest icon: ${ic.src}`);
 }
 
-console.log(`PASS cangjie (${scripts.length} inline scripts, ${corePaths.length} SW assets)`);
+console.log(
+  `PASS cangjie (${ALL2.length} chars, ${WORD_LIST.length} words across all 5 levels; ` +
+  `char commonPct=[${LVSTAT.map((x) => x.commonPct + '%').join(', ')}], ` +
+  `word commonPct=[${WLVSTAT.map((x) => x.commonPct + '%').join(', ')}])`
+);
