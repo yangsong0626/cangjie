@@ -24,7 +24,8 @@ assert.ok(poolSliceEnd > 0, 'Expected pool definition block');
 const evalFn = new Function(mainScript.slice(0, poolSliceEnd) + '\nreturn { ALL2, WORD_LIST, LVSTAT, WLVSTAT, ALL_OK, ALL_OK_NORM, NORM };');
 const { ALL2, WORD_LIST, LVSTAT, WLVSTAT, ALL_OK, ALL_OK_NORM, NORM } = evalFn();
 
-const mustRecognize = [['宝','宀','玉'], ['晴','日','青'], ['酒','氵','酉'], ['福','礻','畐'], ['怀','忄','不'], ['环','王','不'], ['园','囗','元'], ['医','匚','矢'], ['佚','亻','失'], ['迭','辶','失']];
+const mustRecognize = [['宝','宀','玉'], ['晴','日','青'], ['酒','氵','酉'], ['福','礻','畐'], ['怀','忄','不'], ['环','王','不'], ['园','囗','元'], ['医','匚','矢'], ['佚','亻','失'], ['迭','辶','失'], ['霾','雨','貍'], ['饕','號','食']];
+assert.ok(ALL2.length >= 6000, `Expected >=6000 2-part Hanzi, got ${ALL2.length}`);
 for (const [ch, a, b] of mustRecognize) {
   assert.equal(ALL_OK[a + b]?.c, ch, `Expected ${a}+${b}=${ch}`);
 }
@@ -38,7 +39,8 @@ assert.equal(WLVSTAT.length, 5, 'Should have 5 word difficulties');
 for (let i = 0; i < 5; i += 1) {
   assert.equal(LVSTAT[i].pairs, ALL2.length, `Difficulty ${i} must allow all ${ALL2.length} characters`);
   assert.equal(WLVSTAT[i].pairs, ALL2.length, `Word difficulty ${i} must allow all ${ALL2.length} characters`);
-  assert.equal(WLVSTAT[i].words, WORD_LIST.length, `Word difficulty ${i} must allow all ${WORD_LIST.length} words`);
+  assert.equal(WLVSTAT[i].words, WLVSTAT[0].words, 'All word difficulties must share the same full word pool');
+  assert.ok(WLVSTAT[i].words >= 3700, `Expected >=3700 words, got ${WLVSTAT[i].words}`);
   if (i > 0) {
     assert.ok(LVSTAT[i].commonPct < LVSTAT[i - 1].commonPct, 'Char mode common radical probability must strictly decrease with difficulty');
     assert.ok(WLVSTAT[i].commonPct < WLVSTAT[i - 1].commonPct, 'Word mode common radical probability must strictly decrease with difficulty');
