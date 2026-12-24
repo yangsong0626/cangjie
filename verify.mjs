@@ -21,8 +21,17 @@ assert.ok(/for\s*\(\s*(?:let|var)\s+\w+\s*=\s*0;\s*\w+\s*<\s*W;\s*\w+\+\+\s*\)/.
 // and differ strictly by radical sampling probability distribution.
 const poolSliceEnd = mainScript.indexOf('let MODE = "word";');
 assert.ok(poolSliceEnd > 0, 'Expected pool definition block');
-const evalFn = new Function(mainScript.slice(0, poolSliceEnd) + '\nreturn { ALL2, WORD_LIST, LVSTAT, WLVSTAT };');
-const { ALL2, WORD_LIST, LVSTAT, WLVSTAT } = evalFn();
+const evalFn = new Function(mainScript.slice(0, poolSliceEnd) + '\nreturn { ALL2, WORD_LIST, LVSTAT, WLVSTAT, ALL_OK, ALL_OK_NORM, NORM };');
+const { ALL2, WORD_LIST, LVSTAT, WLVSTAT, ALL_OK, ALL_OK_NORM, NORM } = evalFn();
+
+const mustRecognize = [['宝','宀','玉'], ['晴','日','青'], ['酒','氵','酉'], ['福','礻','畐'], ['怀','忄','不'], ['环','王','不'], ['园','囗','元'], ['医','匚','矢']];
+for (const [ch, a, b] of mustRecognize) {
+  assert.equal(ALL_OK[a + b]?.c, ch, `Expected ${a}+${b}=${ch}`);
+}
+for (const [a, b, ch] of [['水','可','河'], ['手','丁','打'], ['口','玉','国'], ['玉','见','现']]) {
+  const nk = (NORM[a] || a) + (NORM[b] || b);
+  assert.equal(ALL_OK_NORM[nk]?.c, ch, `Expected tolerant match ${a}+${b}=${ch}`);
+}
 
 assert.equal(LVSTAT.length, 5, 'Should have 5 char difficulties');
 assert.equal(WLVSTAT.length, 5, 'Should have 5 word difficulties');
