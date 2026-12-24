@@ -24,7 +24,7 @@ assert.ok(poolSliceEnd > 0, 'Expected pool definition block');
 const evalFn = new Function(mainScript.slice(0, poolSliceEnd) + '\nreturn { ALL2, WORD_LIST, LVSTAT, WLVSTAT, ALL_OK, ALL_OK_NORM, NORM };');
 const { ALL2, WORD_LIST, LVSTAT, WLVSTAT, ALL_OK, ALL_OK_NORM, NORM } = evalFn();
 
-const mustRecognize = [['宝','宀','玉'], ['晴','日','青'], ['酒','氵','酉'], ['福','礻','畐'], ['怀','忄','不'], ['环','王','不'], ['园','囗','元'], ['医','匚','矢']];
+const mustRecognize = [['宝','宀','玉'], ['晴','日','青'], ['酒','氵','酉'], ['福','礻','畐'], ['怀','忄','不'], ['环','王','不'], ['园','囗','元'], ['医','匚','矢'], ['佚','亻','失'], ['迭','辶','失']];
 for (const [ch, a, b] of mustRecognize) {
   assert.equal(ALL_OK[a + b]?.c, ch, `Expected ${a}+${b}=${ch}`);
 }
