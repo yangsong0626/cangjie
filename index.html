@@ -601,21 +601,24 @@ function pairCC(first, second){
   if(!first || !second) return null;
   return G.ok[first + second] || ALL_OK_NORM[(NORM[first] || first) + (NORM[second] || second)] || null;
 }
-/* 按两格的位置判方向，再查（仅偏旁砖之间成字） */
+/* 按两格的位置判方向，正序优先（保住 杏/呆 等有序字），正序不成字则自动双向兜底 */
 function pairAt(x1,y1,x2,y2){
   const A = at(x1,y1), B = at(x2,y2);
   if(!A || !B || A.kind !== "part" || B.kind !== "part") return null;
   const aFirst = (y1 === y2) ? (x1 < x2) : (y1 > y2);
-  return pairCC(aFirst ? A.c : B.c, aFirst ? B.c : A.c);
+  const f = aFirst ? A.c : B.c, s = aFirst ? B.c : A.c;
+  return pairCC(f, s) || pairCC(s, f);
 }
-/* 组词模式：两枚相邻的「成字砖」按左先右后 / 上先下后组成双字词 */
+/* 组词模式：两枚相邻的「成字砖」正序优先，不成词则双向兜底 */
 function wordAt(x1,y1,x2,y2){
   if(!G || G.mode !== "word") return null;
   const A = at(x1,y1), B = at(x2,y2);
   if(!A || !B || A.kind !== "char" || B.kind !== "char") return null;
   const aFirst = (y1 === y2) ? (x1 < x2) : (y1 > y2);
-  const w = aFirst ? (A.c + B.c) : (B.c + A.c);
-  return WORD_SET[w] ? w : null;
+  const w1 = aFirst ? (A.c + B.c) : (B.c + A.c);
+  if(WORD_SET[w1]) return w1;
+  const w2 = aFirst ? (B.c + A.c) : (A.c + B.c);
+  return WORD_SET[w2] ? w2 : null;
 }
 
 function mkTile(ch, kind){
@@ -637,30 +640,49 @@ function layout(instant){
   }
 }
 
-/* 出块：组词模式下若盘面已有「成字砖」，自动适度提高其搭档字所需偏旁的出现率，避免孤字卡盘 */
+/* 出块：智能搭档发牌 —— 优先围绕盘面已有成字砖或偏旁补给搭档偏旁，同时保持全库概率分布 */
+const PART_PARTNERS = (()=>{
+  const map = {};
+  ALL2.forEach(o=>{
+    const a = o.p[0], b = o.p[1];
+    (map[a] || (map[a] = [])).push({ p:b, w:o.fw });
+    if(b !== a) (map[b] || (map[b] = [])).push({ p:a, w:o.fw });
+  });
+  return map;
+})();
 function pick(){
-  const p = G.parts;
-  let w = G.wts, sum = G.wsum;
-  if(G.mode === "word" && G.partners){
-    const boost = {};
-    let hasBoost = false;
-    for(let i = 0; i < G.b.length; i++){
-      const t = G.b[i];
-      if(!t || t.kind !== "char") continue;
-      const ps = G.partners[t.c]; if(!ps) continue;
-      ps.forEach(pc=>{
-        const o = G.byChar[pc]; if(!o) return;
-        boost[o.p[0]] = (boost[o.p[0]]||0) + 3;
-        boost[o.p[1]] = (boost[o.p[1]]||0) + 3;
-        hasBoost = true;
-      });
-    }
-    if(hasBoost){
-      w = p.map((ch, idx)=> G.wts[idx] + (boost[ch]||0));
-      sum = w.reduce((a,b)=>a + b, 0);
+  const boardParts = [], boardChars = [];
+  for(let i = 0; i < G.b.length; i++){
+    const t = G.b[i];
+    if(!t) continue;
+    if(t.kind === "char") boardChars.push(t.c);
+    else boardParts.push(t.c);
+  }
+  /* 1. 组词模式下，若盘面已有成字砖，高概率直接补给其搭档字所需的偏旁 */
+  if(G.mode === "word" && G.partners && boardChars.length && Math.random() < 0.36){
+    const ch = boardChars[(Math.random() * boardChars.length) | 0];
+    const ps = G.partners[ch] ? [...G.partners[ch]] : [];
+    if(ps.length){
+      const pc = ps[(Math.random() * ps.length) | 0];
+      const o = G.byChar && G.byChar[pc];
+      if(o) return o.p[Math.random() < 0.5 ? 0 : 1];
     }
   }
-  let r = Math.random() * sum;
+  /* 2. 搭档感知发牌：围绕盘面现有偏旁抽取可成字的搭档偏旁，随难度梯度平滑降低 */
+  const partnerRate = Math.max(0.28, 0.66 - G.lv * 0.09);
+  if(boardParts.length && Math.random() < partnerRate){
+    const anchor = boardParts[(Math.random() * boardParts.length) | 0];
+    const cands = PART_PARTNERS[anchor];
+    if(cands && cands.length){
+      const sumC = cands.reduce((a,x)=>a + x.w, 0);
+      let rc = Math.random() * sumC;
+      for(let i = 0; i < cands.length; i++){ rc -= cands[i].w; if(rc <= 0) return cands[i].p; }
+      return cands[cands.length - 1].p;
+    }
+  }
+  /* 3. 全库按难度权重分布抽样 */
+  const p = G.parts, w = G.wts;
+  let r = Math.random() * G.wsum;
   for(let i = 0; i < p.length; i++){ r -= w[i]; if(r <= 0) return p[i]; }
   return p[p.length-1];
 }
@@ -869,9 +891,7 @@ function swap(a, b){
       });
     });
     if(!wordHits.length && !charHits.length){
-      flash(a); flash(b);
-      G.combo = 0;
-      say(G.mode === "word" ? "不成字也不成词" : "不成字");
+      /* 自由移格调位：不弹回、不红闪报错，方便玩家把远处的偏旁或成字砖一步步挪到一起 */
       hud(); checkGoal();
       return;
     }
@@ -1288,8 +1308,8 @@ function title(){
       '</div>' +
       '<div class="rule-pill">' +
         (isW
-          ? '<b>氵</b>+<b>可</b>→<em>河</em>(留格) · <b>河</b>+<b>海</b>→<em>河海</em> <span>消除</span>'
-          : '<b>氵</b> + <b>可</b> → <em>河</em> <span>· 左先右后 / 上先下后 · 消得比涨得快</span>') +
+          ? '<b>氵</b>+<b>可</b>→<em>河</em>(留格) · <b>河</b>+<b>海</b>→<em>河海</em> <span>自由换格 · 双向成词</span>'
+          : '<b>氵</b> + <b>可</b> → <em>河</em> <span>· 自由换格 · 双向成字 · 消得比涨得快</span>') +
       '</div>' +
       '<div class="stat-row">' +
         (isW
